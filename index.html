@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QCAR M4 Comp Controller</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/aes-js/3.1.2/index.min.js"></script>
+  <script src="https://cdnjs[DOT]cloudflare[DOT]com/ajax/libs/aes-js/3.1.2/index.min.js"></script>
   <style>
     body { font-family: system-ui, sans-serif; background: #0d0f12; color: #eee; text-align: center; padding: 1rem; margin: 0; }
     button { font-size: 0.9rem; padding: 0.65rem 1rem; margin: 0.2rem; border: none; border-radius: 8px; cursor: pointer; background: #e60000; color: #fff; font-weight: bold; }
@@ -50,7 +50,7 @@
     <div class="top-bar">
       <button id="connectBtn">Connect QCAR</button>
       <button id="lightsBtn" disabled>Lights: ON</button>
-      <button type="button" id="soundBtn" class="sound-btn">🔇 S58 Sound: OFF (□)</button>
+      <button type="button" id="soundBtn" class="sound-btn">🔇 M4 Sound: OFF (□)</button>
     </div>
     <div id="status" class="status">Disconnected</div>
     <div id="gamepadStatus" class="gp-status">Gamepad: Press any PS5 button to wake up</div>
@@ -118,7 +118,6 @@
     const cruiseBtn = document.getElementById('cruiseBtn');
     const tripTimeEl = document.getElementById('tripTime');
     const ARC_LENGTH = 251.3;
-
     let audioCtx = null, soundEnabled = false, oscPrimary = null, oscSub = null, oscRasp = null, oscTurbo = null;
     let exhaustFilter = null, raspGain = null, turboGain = null, masterGain = null;
 
@@ -140,9 +139,9 @@
       oscRasp.type = 'square';
       oscTurbo.type = 'sine';
       exhaustFilter.type = 'lowpass';
-      exhaustFilter.frequency.value = 320;
-      exhaustFilter.Q.value = 3.2;
-      raspGain.gain.value = 0.04;
+      exhaustFilter.frequency.value = 180;
+      exhaustFilter.Q.value = 2.8;
+      raspGain.gain.value = 0.02;
       turboGain.gain.value = 0.0;
       masterGain.gain.value = 0.0;
 
@@ -162,35 +161,36 @@
       if (!soundEnabled || !audioCtx) return;
       const popCount = intensity > 0.7 ? 4 : 2;
       const now = audioCtx.currentTime;
+
       const bovOsc = audioCtx.createOscillator();
       const bovGain = audioCtx.createGain();
       bovOsc.type = 'sine';
-      bovOsc.frequency.setValueAtTime(2800, now);
-      bovOsc.frequency.exponentialRampToValueAtTime(1100, now + 0.14);
-      bovGain.gain.setValueAtTime(0.035 * intensity, now);
-      bovGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+      bovOsc.frequency.setValueAtTime(1400, now);
+      bovOsc.frequency.exponentialRampToValueAtTime(520, now + 0.16);
+      bovGain.gain.setValueAtTime(0.025 * intensity, now);
+      bovGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
       bovOsc.connect(bovGain);
       bovGain.connect(audioCtx.destination);
       bovOsc.start(now);
-      bovOsc.stop(now + 0.16);
+      bovOsc.stop(now + 0.18);
 
       for (let p = 0; p < popCount; p++) {
-        const start = now + p * (0.075 + Math.random() * 0.045);
-        const dur = 0.065;
+        const start = now + p * (0.08 + Math.random() * 0.05);
+        const dur = 0.085;
         const bufSize = Math.floor(audioCtx.sampleRate * dur);
         const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
         const data = buffer.getChannelData(0);
         for (let i = 0; i < bufSize; i++) {
-          data.set(Float32Array.of((Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.018))), i);
+          data.set(Float32Array.of((Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.024))), i);
         }
         const noise = audioCtx.createBufferSource();
         noise.buffer = buffer;
         const bp = audioCtx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 240 + Math.random() * 220;
-        bp.Q.value = 1.4;
+        bp.type = 'lowpass';
+        bp.frequency.value = 135 + Math.random() * 85;
+        bp.Q.value = 2.2;
         const popGain = audioCtx.createGain();
-        popGain.gain.setValueAtTime(Math.max(0.05, (0.32 - p * 0.05) * intensity), start);
+        popGain.gain.setValueAtTime(Math.max(0.08, (0.48 - p * 0.07) * intensity), start);
         popGain.gain.exponentialRampToValueAtTime(0.001, start + dur);
         noise.connect(bp);
         bp.connect(popGain);
@@ -203,25 +203,26 @@
       initAudio();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       soundEnabled = !soundEnabled;
-      soundBtn.textContent = soundEnabled ? '🔊 S58 Sound: ON (□)' : '🔇 S58 Sound: OFF (□)';
+      soundBtn.textContent = soundEnabled ? '🔊 M4 Sound: ON (□)' : '🔇 M4 Sound: OFF (□)';
       soundBtn.classList.toggle('active', soundEnabled);
-      if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.16 : 0.0, audioCtx.currentTime, 0.05);
+      if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.18 : 0.0, audioCtx.currentTime, 0.05);
     }
     soundBtn.onclick = toggleSound;
 
     function updateEngineSound(rpm, throttle) {
       if (!soundEnabled || !audioCtx || !oscPrimary) return;
       const now = audioCtx.currentTime;
-      const i6Freq = (rpm / 60) * 3;
-      oscPrimary.frequency.setTargetAtTime(i6Freq, now, 0.025);
-      oscSub.frequency.setTargetAtTime(i6Freq * 0.5, now, 0.025);
-      oscRasp.frequency.setTargetAtTime(i6Freq * 2.0, now, 0.025);
-      raspGain.gain.setTargetAtTime(rpm > 3800 ? ((rpm - 3800) / 3600) * 0.085 : 0.015, now, 0.03);
-      oscTurbo.frequency.setTargetAtTime(1600 + (rpm / 7400) * 2600, now, 0.04);
-      turboGain.gain.setTargetAtTime(throttle > 0.15 ? throttle * (rpm / 7400) * 0.032 : 0.0, now, 0.04);
-      exhaustFilter.frequency.setTargetAtTime(240 + (rpm / 7400) * 1350 + throttle * 420, now, 0.03);
-      masterGain.gain.setTargetAtTime(0.13 + throttle * 0.1, now, 0.03);
+      const baseHz = (rpm / 60) * 1.15;
+      oscPrimary.frequency.setTargetAtTime(baseHz, now, 0.03);
+      oscSub.frequency.setTargetAtTime(baseHz * 0.5, now, 0.03);
+      oscRasp.frequency.setTargetAtTime(baseHz * 1.5, now, 0.03);
+      raspGain.gain.setTargetAtTime(rpm > 3500 ? ((rpm - 3500) / 3900) * 0.07 : 0.015, now, 0.035);
+      oscTurbo.frequency.setTargetAtTime(950 + (rpm / 7400) * 1450, now, 0.04);
+      turboGain.gain.setTargetAtTime(throttle > 0.2 ? throttle * (rpm / 7400) * 0.018 : 0.0, now, 0.04);
+      exhaustFilter.frequency.setTargetAtTime(140 + (rpm / 7400) * 580 + throttle * 240, now, 0.035);
+      masterGain.gain.setTargetAtTime(0.18 + throttle * 0.14, now, 0.03);
     }
+
     function setGear(g) {
       currentGear = g;
       if (g !== 'D' && cruiseActive) { cruiseActive = false; updateCruiseUI(); }
@@ -241,7 +242,6 @@
       if (parkingBrake && cruiseActive) { cruiseActive = false; updateCruiseUI(); }
     }
     pbBtn.onclick = toggleParkingBrake;
-
     function updateCruiseUI() {
       cruiseBtn.textContent = cruiseActive ? `Cruise: ${cruiseSpeed}%` : 'Cruise: OFF (✕)';
       cruiseBtn.classList.toggle('active', cruiseActive);
@@ -424,5 +424,6 @@
   </script>
 </body>
 </html>
+
 
 
