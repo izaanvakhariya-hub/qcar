@@ -3,336 +3,426 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QCAR BLE Controller</title>
+  <title>QCAR M4 Comp Controller</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/aes-js/3.1.2/index.min.js"></script>
   <style>
-    body {
-      font-family: system-ui, sans-serif;
-      background: #111;
-      color: #eee;
-      text-align: center;
-      padding: 1.5rem;
-      margin: 0;
-    }
-    button {
-      font-size: 1rem;
-      padding: 0.75rem 1.2rem;
-      margin: 0.3rem;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      background: #e60000;
-      color: #fff;
-      font-weight: bold;
-    }
-    button:disabled {
-      background: #444;
-      cursor: not-allowed;
-    }
-    .card {
-      max-width: 480px;
-      margin: 1rem auto;
-      background: #1c1c1c;
-      padding: 1.5rem;
-      border-radius: 12px;
-    }
-    .status {
-      color: #4ade80;
-      font-weight: bold;
-      margin: 0.8rem 0;
-    }
-    .gp-status {
-      color: #9ca3af;
-      font-size: 0.9rem;
-      margin-bottom: 1rem;
-    }
-    .speed-box {
-      background: #252525;
-      padding: 0.9rem 1rem;
-      border-radius: 10px;
-      margin: 1rem auto;
-      max-width: 320px;
-    }
-    .speed-header {
-      display: flex;
-      justify-content: space-between;
-      font-weight: bold;
-      margin-bottom: 0.5rem;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: #e60000;
-      cursor: pointer;
-    }
-    .presets {
-      display: flex;
-      justify-content: center;
-      gap: 0.4rem;
-      margin-top: 0.6rem;
-    }
-    .preset-btn {
-      background: #333;
-      padding: 0.4rem 0.75rem;
-      font-size: 0.85rem;
-      margin: 0;
-    }
-    .preset-btn:hover {
-      background: #e60000;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.5rem;
-      max-width: 260px;
-      margin: 1rem auto;
-    }
-    .pad-btn {
-      background: #2c2c2c;
-      padding: 1.2rem;
-      user-select: none;
-      touch-action: none;
-      margin: 0;
-    }
-    .pad-btn:active,
-    .pad-btn.active {
-      background: #e60000;
-    }
-    .hint {
-      color: #888;
-      font-size: 0.85rem;
-      margin-top: 1rem;
-      line-height: 1.5;
-    }
+    body { font-family: system-ui, sans-serif; background: #0d0f12; color: #eee; text-align: center; padding: 1rem; margin: 0; }
+    button { font-size: 0.9rem; padding: 0.65rem 1rem; margin: 0.2rem; border: none; border-radius: 8px; cursor: pointer; background: #e60000; color: #fff; font-weight: bold; }
+    button:disabled { background: #444; cursor: not-allowed; }
+    .card { max-width: 480px; margin: 0.4rem auto; background: #171a21; border: 1px solid #262b36; padding: 1.15rem; border-radius: 14px; }
+    .m-stripes { height: 4px; width: 110px; margin: 0 auto 0.55rem; border-radius: 2px; background: linear-gradient(90deg, #009ada 0% 33.3%, #1b3b8c 33.3% 66.6%, #e32219 66.6% 100%); }
+    h1 { margin: 0 0 0.6rem; font-size: 1.32rem; }
+    .top-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.3rem; }
+    .sound-btn { background: #2b313d; }
+    .sound-btn.active { background: #009ada; }
+    .status { color: #4ade80; font-weight: bold; margin: 0.55rem 0 0.15rem; font-size: 0.92rem; }
+    .gp-status { color: #9ca3af; font-size: 0.82rem; margin-bottom: 0.7rem; }
+    .dash-box { background: #20242e; border-radius: 12px; padding: 0.8rem; margin: 0.65rem auto; max-width: 340px; }
+    .gauge-wrap { position: relative; width: 185px; height: 110px; margin: 0 auto; }
+    .gauge-wrap svg { width: 100%; height: 100%; overflow: visible; }
+    .gauge-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 2px; }
+    .gauge-num { font-size: 1.9rem; font-weight: 800; line-height: 1; color: #fff; }
+    .gauge-rpm { font-size: 0.76rem; font-weight: 700; color: #38bdf8; margin-top: 3px; }
+    .shifter-row { display: flex; justify-content: center; align-items: center; gap: 0.4rem; margin-top: 0.7rem; }
+    .gear-btn { background: #2e3440; color: #bbb; width: 44px; height: 40px; padding: 0; font-size: 1rem; margin: 0; }
+    .gear-btn.active { background: #e32219; color: #fff; box-shadow: 0 0 10px rgba(227, 34, 25, 0.5); }
+    .gear-btn.active[data-gear="N"] { background: #d97706; }
+    .pb-btn { background: #2e3440; color: #bbb; padding: 0 0.75rem; height: 40px; font-size: 0.85rem; margin: 0 0 0 0.35rem; }
+    .pb-btn.active { background: #dc2626; color: #fff; outline: 2px solid #fca5a5; }
+    .dash-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem; padding-top: 0.55rem; border-top: 1px solid #323846; font-size: 0.82rem; color: #bbb; }
+    .cruise-btn { background: #2e3440; padding: 0.38rem 0.75rem; font-size: 0.8rem; margin: 0; }
+    .cruise-btn.active { background: #009ada; color: #fff; }
+    .speed-box { background: #20242e; padding: 0.75rem 0.95rem; border-radius: 12px; margin: 0.65rem auto; max-width: 340px; }
+    .speed-header { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.88rem; margin-bottom: 0.4rem; }
+    input[type="range"] { width: 100%; accent-color: #009ada; cursor: pointer; }
+    .presets { display: flex; justify-content: center; gap: 0.4rem; margin-top: 0.45rem; }
+    .preset-btn { background: #2e3440; padding: 0.35rem 0.65rem; font-size: 0.8rem; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; max-width: 240px; margin: 0.75rem auto; }
+    .pad-btn { background: #2a2f3b; padding: 1rem; user-select: none; touch-action: none; margin: 0; }
+    .pad-btn:active, .pad-btn.active { background: #e32219; }
+    .hint { color: #888; font-size: 0.78rem; margin-top: 0.65rem; line-height: 1.45; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>🏎️ QCAR Web Controller</h1>
-
-    <div>
+    <div class="m-stripes"></div>
+    <h1>🏎️ BMW M4 Comp QCAR</h1>
+    <div class="top-bar">
       <button id="connectBtn">Connect QCAR</button>
       <button id="lightsBtn" disabled>Lights: ON</button>
+      <button type="button" id="soundBtn" class="sound-btn">🔇 S58 Sound: OFF (□)</button>
     </div>
-
     <div id="status" class="status">Disconnected</div>
     <div id="gamepadStatus" class="gp-status">Gamepad: Press any PS5 button to wake up</div>
-
-    <div class="speed-box">
-      <div class="speed-header">
-        <span>Max Speed Limit</span>
-        <span id="speedVal">80%</span>
+    <div class="dash-box">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 200 115">
+          <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#374151" stroke-width="14" stroke-linecap="round" />
+          <path id="gaugeArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#009ada" stroke-width="14" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" />
+        </svg>
+        <div class="gauge-text">
+          <div id="gaugeNum" class="gauge-num">0%</div>
+          <div id="gaugeRpm" class="gauge-rpm">850 RPM · IDLE</div>
+        </div>
       </div>
+      <div class="shifter-row">
+        <button type="button" class="gear-btn" data-gear="P">P</button>
+        <button type="button" class="gear-btn" data-gear="R">R</button>
+        <button type="button" class="gear-btn" data-gear="N">N</button>
+        <button type="button" class="gear-btn active" data-gear="D">D</button>
+        <button type="button" id="pbBtn" class="pb-btn">🅿️ BRAKE: OFF</button>
+      </div>
+      <div class="dash-meta">
+        <span>Drive: <strong id="tripTime">00:00</strong></span>
+        <button type="button" id="cruiseBtn" class="cruise-btn">Cruise: OFF (✕)</button>
+      </div>
+    </div>
+    <div class="speed-box">
+      <div class="speed-header"><span>Max Speed Limit</span><span id="speedVal">80%</span></div>
       <input id="speedSlider" type="range" min="10" max="100" step="5" value="80" />
       <div class="presets">
-        <button type="button" class="preset-btn" data-speed="40">Slow (40%)</button>
-        <button type="button" class="preset-btn" data-speed="80">Normal (80%)</button>
-        <button type="button" class="preset-btn" data-speed="100">Turbo (100%)</button>
+        <button type="button" class="preset-btn" data-speed="40">Efficient (40%)</button>
+        <button type="button" class="preset-btn" data-speed="80">Sport (80%)</button>
+        <button type="button" class="preset-btn" data-speed="100">Sport+ (100%)</button>
       </div>
     </div>
-
     <div class="grid">
-      <div></div>
-      <button class="pad-btn" data-key="fwd">▲</button>
-      <div></div>
-      <button class="pad-btn" data-key="left">◀</button>
-      <button class="pad-btn" data-key="back">▼</button>
-      <button class="pad-btn" data-key="right">▶</button>
+      <div></div><button class="pad-btn" data-key="fwd">▲</button><div></div>
+      <button class="pad-btn" data-key="left">◀</button><button class="pad-btn" data-key="back">▼</button><button class="pad-btn" data-key="right">▶</button>
     </div>
-
-    <div class="hint">
-      PS5 DualSense: R2 Gas · L2 Reverse · Left/Right Stick Steer<br />
-      △ Toggle Lights · L1 / R1 Adjust Max Speed
-    </div>
+    <div class="hint">PS5: R2 Gas/Rev · L2 Brake · Sticks Steer · L1/R1 Shift Gear<br />○ Park Brake · ✕ Cruise · △ Lights · □ M4 Exhaust Sound</div>
   </div>
-
   <script>
     const SERVICE_UUID = '0000fff0-0000-1000-8000-00805f9b34fb';
     const CHAR_UUID = 'd44bc439-abfd-45a2-b575-925416129600';
-    const AES_KEY = new Uint8Array([
-      0x34, 0x52, 0x2a, 0x5b, 0x7a, 0x6e, 0x49, 0x2c,
-      0x08, 0x09, 0x0a, 0x9d, 0x8d, 0x2a, 0x23, 0xf8
-    ]);
+    const AES_KEY = Uint8Array.of(0x34,0x52,0x2a,0x5b,0x7a,0x6e,0x49,0x2c,0x08,0x09,0x0a,0x9d,0x8d,0x2a,0x23,0xf8);
     const aesEcb = new aesjs.ModeOfOperation.ecb(AES_KEY);
 
-    let writeChar = null;
-    let lightsOn = true;
-    let maxSpeed = 80;
-    let loopTimer = null;
-
-    let prevTriangle = false;
-    let prevL1 = false;
-    let prevR1 = false;
+    let writeChar = null, lightsOn = true, maxSpeed = 80;
+    const GEARS = Array.of('P', 'R', 'N', 'D');
+    let currentGear = 'D', parkingBrake = false, cruiseActive = false, cruiseSpeed = 0;
+    let lastLiveForwardSpeed = 0, driveSeconds = 0, currentRpm = 850, prevThrottle = 0, prevStep = 0;
+    let prevCross = false, prevCircle = false, prevSquare = false, prevTriangle = false, prevL1 = false, prevR1 = false;
 
     const keys = { fwd: false, back: false, left: false, right: false };
     const statusEl = document.getElementById('status');
     const gpEl = document.getElementById('gamepadStatus');
     const lightsBtn = document.getElementById('lightsBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const pbBtn = document.getElementById('pbBtn');
     const speedSlider = document.getElementById('speedSlider');
     const speedVal = document.getElementById('speedVal');
+    const gaugeArc = document.getElementById('gaugeArc');
+    const gaugeNum = document.getElementById('gaugeNum');
+    const gaugeRpm = document.getElementById('gaugeRpm');
+    const cruiseBtn = document.getElementById('cruiseBtn');
+    const tripTimeEl = document.getElementById('tripTime');
+    const ARC_LENGTH = 251.3;
+
+    let audioCtx = null, soundEnabled = false, oscPrimary = null, oscSub = null, oscRasp = null, oscTurbo = null;
+    let exhaustFilter = null, raspGain = null, turboGain = null, masterGain = null;
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      oscPrimary = audioCtx.createOscillator();
+      oscSub = audioCtx.createOscillator();
+      oscRasp = audioCtx.createOscillator();
+      oscTurbo = audioCtx.createOscillator();
+      exhaustFilter = audioCtx.createBiquadFilter();
+      raspGain = audioCtx.createGain();
+      turboGain = audioCtx.createGain();
+      masterGain = audioCtx.createGain();
+
+      oscPrimary.type = 'sawtooth';
+      oscSub.type = 'triangle';
+      oscRasp.type = 'square';
+      oscTurbo.type = 'sine';
+      exhaustFilter.type = 'lowpass';
+      exhaustFilter.frequency.value = 320;
+      exhaustFilter.Q.value = 3.2;
+      raspGain.gain.value = 0.04;
+      turboGain.gain.value = 0.0;
+      masterGain.gain.value = 0.0;
+
+      oscPrimary.connect(exhaustFilter);
+      oscSub.connect(exhaustFilter);
+      oscRasp.connect(raspGain);
+      raspGain.connect(exhaustFilter);
+      exhaustFilter.connect(masterGain);
+      oscTurbo.connect(turboGain);
+      turboGain.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      oscPrimary.start(); oscSub.start(); oscRasp.start(); oscTurbo.start();
+    }
+
+    function triggerM4Burbles(intensity = 1) {
+      if (!soundEnabled || !audioCtx) return;
+      const popCount = intensity > 0.7 ? 4 : 2;
+      const now = audioCtx.currentTime;
+      const bovOsc = audioCtx.createOscillator();
+      const bovGain = audioCtx.createGain();
+      bovOsc.type = 'sine';
+      bovOsc.frequency.setValueAtTime(2800, now);
+      bovOsc.frequency.exponentialRampToValueAtTime(1100, now + 0.14);
+      bovGain.gain.setValueAtTime(0.035 * intensity, now);
+      bovGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+      bovOsc.connect(bovGain);
+      bovGain.connect(audioCtx.destination);
+      bovOsc.start(now);
+      bovOsc.stop(now + 0.16);
+
+      for (let p = 0; p < popCount; p++) {
+        const start = now + p * (0.075 + Math.random() * 0.045);
+        const dur = 0.065;
+        const bufSize = Math.floor(audioCtx.sampleRate * dur);
+        const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data.set(Float32Array.of((Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.018))), i);
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 240 + Math.random() * 220;
+        bp.Q.value = 1.4;
+        const popGain = audioCtx.createGain();
+        popGain.gain.setValueAtTime(Math.max(0.05, (0.32 - p * 0.05) * intensity), start);
+        popGain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        noise.connect(bp);
+        bp.connect(popGain);
+        popGain.connect(audioCtx.destination);
+        noise.start(start);
+      }
+    }
+
+    function toggleSound() {
+      initAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? '🔊 S58 Sound: ON (□)' : '🔇 S58 Sound: OFF (□)';
+      soundBtn.classList.toggle('active', soundEnabled);
+      if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.16 : 0.0, audioCtx.currentTime, 0.05);
+    }
+    soundBtn.onclick = toggleSound;
+
+    function updateEngineSound(rpm, throttle) {
+      if (!soundEnabled || !audioCtx || !oscPrimary) return;
+      const now = audioCtx.currentTime;
+      const i6Freq = (rpm / 60) * 3;
+      oscPrimary.frequency.setTargetAtTime(i6Freq, now, 0.025);
+      oscSub.frequency.setTargetAtTime(i6Freq * 0.5, now, 0.025);
+      oscRasp.frequency.setTargetAtTime(i6Freq * 2.0, now, 0.025);
+      raspGain.gain.setTargetAtTime(rpm > 3800 ? ((rpm - 3800) / 3600) * 0.085 : 0.015, now, 0.03);
+      oscTurbo.frequency.setTargetAtTime(1600 + (rpm / 7400) * 2600, now, 0.04);
+      turboGain.gain.setTargetAtTime(throttle > 0.15 ? throttle * (rpm / 7400) * 0.032 : 0.0, now, 0.04);
+      exhaustFilter.frequency.setTargetAtTime(240 + (rpm / 7400) * 1350 + throttle * 420, now, 0.03);
+      masterGain.gain.setTargetAtTime(0.13 + throttle * 0.1, now, 0.03);
+    }
+    function setGear(g) {
+      currentGear = g;
+      if (g !== 'D' && cruiseActive) { cruiseActive = false; updateCruiseUI(); }
+      document.querySelectorAll('.gear-btn').forEach(b => b.classList.toggle('active', b.dataset.gear === g));
+    }
+    document.querySelectorAll('.gear-btn').forEach(b => b.onclick = () => setGear(b.dataset.gear));
+
+    function shiftGear(dir) {
+      const next = Math.max(0, Math.min(3, GEARS.indexOf(currentGear) + dir));
+      setGear(GEARS.at(next));
+    }
+
+    function toggleParkingBrake() {
+      parkingBrake = !parkingBrake;
+      pbBtn.textContent = parkingBrake ? '🅿️ BRAKE: ON' : '🅿️ BRAKE: OFF';
+      pbBtn.classList.toggle('active', parkingBrake);
+      if (parkingBrake && cruiseActive) { cruiseActive = false; updateCruiseUI(); }
+    }
+    pbBtn.onclick = toggleParkingBrake;
+
+    function updateCruiseUI() {
+      cruiseBtn.textContent = cruiseActive ? `Cruise: ${cruiseSpeed}%` : 'Cruise: OFF (✕)';
+      cruiseBtn.classList.toggle('active', cruiseActive);
+    }
+    function toggleCruise() {
+      if (cruiseActive) cruiseActive = false;
+      else if (currentGear === 'D' && !parkingBrake) {
+        cruiseSpeed = lastLiveForwardSpeed > 0 ? lastLiveForwardSpeed : maxSpeed;
+        cruiseActive = true;
+      }
+      updateCruiseUI();
+    }
+    cruiseBtn.onclick = toggleCruise;
+
+    function updateGauge(speedPct, rpm, statusText, color) {
+      const clamped = Math.max(0, Math.min(100, speedPct));
+      gaugeArc.style.strokeDashoffset = (ARC_LENGTH - (ARC_LENGTH * clamped) / 100).toFixed(1);
+      gaugeArc.style.stroke = color;
+      gaugeNum.textContent = `${clamped}%`;
+      gaugeRpm.textContent = `${Math.round(rpm)} RPM · ${statusText}`;
+    }
+
+    setInterval(() => {
+      if (writeChar && gaugeNum.textContent !== '0%') {
+        driveSeconds++;
+        tripTimeEl.textContent = `${String(Math.floor(driveSeconds / 60)).padStart(2, '0')}:${String(driveSeconds % 60).padStart(2, '0')}`;
+      }
+    }, 1000);
 
     function toggleLights() {
       lightsOn = !lightsOn;
       lightsBtn.textContent = `Lights: ${lightsOn ? 'ON' : 'OFF'}`;
     }
+    lightsBtn.onclick = toggleLights;
 
     function setMaxSpeed(val) {
       maxSpeed = Math.max(10, Math.min(100, Number(val)));
       speedSlider.value = maxSpeed;
       speedVal.textContent = `${maxSpeed}%`;
+      if (cruiseActive) { cruiseSpeed = maxSpeed; updateCruiseUI(); }
     }
-
-    speedSlider.addEventListener('input', (e) => setMaxSpeed(e.target.value));
-
-    document.querySelectorAll('.preset-btn').forEach((btn) => {
-      btn.addEventListener('click', () => setMaxSpeed(btn.dataset.speed));
-    });
+    speedSlider.addEventListener('input', e => setMaxSpeed(e.target.value));
+    document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => setMaxSpeed(b.dataset.speed)));
 
     function buildPacket(fwd, back, left, right, lights, speed) {
-      const raw = new Uint8Array(16);
-      raw[0] = 0x00;
-      raw[1] = 0x43;
-      raw[2] = 0x54;
-      raw[3] = 0x4c;
-      raw[4] = fwd ? 1 : 0;
-      raw[5] = back ? 1 : 0;
-      raw[6] = left ? 1 : 0;
-      raw[7] = right ? 1 : 0;
-      raw[8] = lights ? 0 : 1;
-      raw[9] = Math.round(speed);
+      const raw = Uint8Array.of(0x00, 0x43, 0x54, 0x4c, fwd ? 1 : 0, back ? 1 : 0, left ? 1 : 0, right ? 1 : 0, lights ? 0 : 1, Math.round(speed), 0, 0, 0, 0, 0, 0);
       return aesEcb.encrypt(raw);
     }
 
     function readInputs() {
-      let fwd = keys.fwd;
-      let back = keys.back;
-      let left = keys.left;
-      let right = keys.right;
-      let throttle = (fwd || back) ? 1.0 : 0.0;
+      let gasInput = keys.fwd ? 1.0 : 0.0;
+      let brakeRevInput = keys.back ? 1.0 : 0.0;
+      let left = keys.left, right = keys.right;
 
-      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : Array.of();
       for (const gp of pads) {
         if (!gp) continue;
         gpEl.textContent = `Gamepad: ${gp.id}`;
+        const ax0 = gp.axes.at(0) || 0, ax2 = gp.axes.at(2) || 0;
+        const steerX = Math.abs(ax0) > Math.abs(ax2) ? ax0 : ax2;
+        if (steerX < -0.35 || gp.buttons.at(14)?.pressed) left = true;
+        if (steerX > 0.35 || gp.buttons.at(15)?.pressed) right = true;
 
-        const steerX = Math.abs(gp.axes[0] || 0) > Math.abs(gp.axes[2] || 0)
-          ? (gp.axes[0] || 0)
-          : (gp.axes[2] || 0);
+        const r2 = gp.buttons.at(7)?.value || 0, l2 = gp.buttons.at(6)?.value || 0;
+        if (r2 > 0.08) gasInput = Math.max(gasInput, r2);
+        if (l2 > 0.08) brakeRevInput = Math.max(brakeRevInput, l2);
 
-        if (steerX < -0.35 || gp.buttons[14]?.pressed) left = true;
-        if (steerX > 0.35 || gp.buttons[15]?.pressed) right = true;
+        const cP = Boolean(gp.buttons.at(0)?.pressed), oP = Boolean(gp.buttons.at(1)?.pressed);
+        const sP = Boolean(gp.buttons.at(2)?.pressed), tP = Boolean(gp.buttons.at(3)?.pressed);
+        if (cP && !prevCross) toggleCruise();
+        if (oP && !prevCircle) toggleParkingBrake();
+        if (sP && !prevSquare) toggleSound();
+        if (tP && !prevTriangle) toggleLights();
+        prevCross = cP; prevCircle = oP; prevSquare = sP; prevTriangle = tP;
 
-        const r2 = gp.buttons[7]?.value || 0;
-        const l2 = gp.buttons[6]?.value || 0;
-
-        if (r2 > 0.08) {
-          fwd = true;
-          throttle = Math.max(throttle, r2);
-        }
-
-        if (l2 > 0.08) {
-          back = true;
-          throttle = Math.max(throttle, l2);
-        }
-
-        const triPressed = Boolean(gp.buttons[3]?.pressed);
-        if (triPressed && !prevTriangle) toggleLights();
-        prevTriangle = triPressed;
-
-        const l1Pressed = Boolean(gp.buttons[4]?.pressed);
-        const r1Pressed = Boolean(gp.buttons[5]?.pressed);
-        if (l1Pressed && !prevL1) setMaxSpeed(maxSpeed - 10);
-        if (r1Pressed && !prevR1) setMaxSpeed(maxSpeed + 10);
-        prevL1 = l1Pressed;
-        prevR1 = r1Pressed;
+        const l1P = Boolean(gp.buttons.at(4)?.pressed), r1P = Boolean(gp.buttons.at(5)?.pressed);
+        if (l1P && !prevL1) shiftGear(-1);
+        if (r1P && !prevR1) shiftGear(1);
+        prevL1 = l1P; prevR1 = r1P;
       }
 
-      const activeSpeed = throttle > 0 ? Math.max(10, Math.round(maxSpeed * throttle)) : maxSpeed;
-      return { fwd, back, left, right, activeSpeed };
+      if (brakeRevInput > 0.08 && cruiseActive) { cruiseActive = false; updateCruiseUI(); }
+
+      let motorFwd = false, motorBack = false, activeSpeed = maxSpeed, displaySpeed = 0;
+      let statusLabel = `${currentGear} · IDLE`, gaugeColor = '#009ada';
+      const isLocked = parkingBrake || currentGear === 'P' || currentGear === 'N';
+
+      if (isLocked) {
+        statusLabel = parkingBrake ? 'PARK BRAKE REV' : (currentGear === 'N' ? 'NEUTRAL REV' : 'PARK');
+        gaugeColor = '#e32219';
+      } else if (brakeRevInput > 0.08) {
+        motorBack = true;
+        activeSpeed = displaySpeed = Math.max(10, Math.round(maxSpeed * brakeRevInput));
+        statusLabel = 'BRAKE / REV'; gaugeColor = '#f59e0b'; lastLiveForwardSpeed = 0;
+      } else if (currentGear === 'R') {
+        if (gasInput > 0.08) {
+          motorBack = true;
+          activeSpeed = displaySpeed = Math.max(10, Math.round(maxSpeed * gasInput));
+          statusLabel = 'REVERSE'; gaugeColor = '#f59e0b';
+        }
+        lastLiveForwardSpeed = 0;
+      } else if (currentGear === 'D') {
+        if (gasInput > 0.08) {
+          motorFwd = true;
+          const manualSpeed = Math.max(10, Math.round(maxSpeed * gasInput));
+          activeSpeed = displaySpeed = cruiseActive ? Math.max(manualSpeed, cruiseSpeed) : manualSpeed;
+          statusLabel = cruiseActive ? 'CRUISE' : 'M SPORT';
+          gaugeColor = cruiseActive ? '#38bdf8' : '#009ada';
+          lastLiveForwardSpeed = manualSpeed;
+        } else if (cruiseActive) {
+          motorFwd = true; activeSpeed = displaySpeed = cruiseSpeed;
+          statusLabel = 'CRUISE'; gaugeColor = '#38bdf8';
+        } else { lastLiveForwardSpeed = 0; }
+      }
+
+      const effectiveThrottle = cruiseActive && gasInput < 0.1 ? (cruiseSpeed / 100) : gasInput;
+      let targetRpm = 850, virtualGear = 1;
+      if (isLocked) {
+        targetRpm = 850 + effectiveThrottle * 6550;
+      } else if (displaySpeed > 0) {
+        virtualGear = Math.min(8, Math.floor(displaySpeed / 13) + 1);
+        targetRpm = 2400 + ((displaySpeed % 13) / 13) * 4800;
+        if (currentGear === 'D') statusLabel = `${statusLabel} · D${virtualGear}`;
+      }
+
+      if (currentGear === 'D' && virtualGear > prevStep && displaySpeed > 15) triggerM4Burbles(0.45);
+      prevStep = virtualGear;
+      currentRpm += (targetRpm - currentRpm) * 0.28;
+      if (prevThrottle > 0.5 && effectiveThrottle < 0.1 && currentRpm > 4200) triggerM4Burbles((currentRpm - 4000) / 3400);
+      prevThrottle = effectiveThrottle;
+
+      updateGauge(displaySpeed, currentRpm, statusLabel, gaugeColor);
+      updateEngineSound(currentRpm, effectiveThrottle);
+      return { fwd: motorFwd, back: motorBack, left, right, activeSpeed };
     }
 
-    async function sendTick() {
-      if (!writeChar) return;
+    setInterval(async () => {
       const { fwd, back, left, right, activeSpeed } = readInputs();
+      if (!writeChar) return;
       const packet = buildPacket(fwd, back, left, right, lightsOn, activeSpeed);
-
-      try {
-        await writeChar.writeValueWithoutResponse(packet);
-      } catch (e) {
-        try {
-          await writeChar.writeValue(packet);
-        } catch (_) {}
-      }
-    }
+      try { await writeChar.writeValueWithoutResponse(packet); } catch (e) { try { await writeChar.writeValue(packet); } catch (_) {} }
+    }, 30);
 
     document.getElementById('connectBtn').onclick = async () => {
       try {
         statusEl.textContent = 'Scanning for QCAR...';
-        const device = await navigator.bluetooth.requestDevice({
-          filters: [{ namePrefix: 'QCAR-' }],
-          optionalServices: [SERVICE_UUID]
-        });
-
+        const device = await navigator.bluetooth.requestDevice({ filters: Array.of({ namePrefix: 'QCAR-' }), optionalServices: Array.of(SERVICE_UUID) });
         device.addEventListener('gattserverdisconnected', () => {
-          writeChar = null;
-          if (loopTimer) clearInterval(loopTimer);
-          statusEl.textContent = 'Disconnected';
-          lightsBtn.disabled = true;
+          writeChar = null; cruiseActive = false; updateCruiseUI();
+          statusEl.textContent = 'Disconnected'; lightsBtn.disabled = true;
         });
-
         const server = await device.gatt.connect();
         const service = await server.getPrimaryService(SERVICE_UUID);
         writeChar = await service.getCharacteristic(CHAR_UUID);
-
         statusEl.textContent = `Connected to ${device.name}`;
         lightsBtn.disabled = false;
-
-        if (loopTimer) clearInterval(loopTimer);
-        loopTimer = setInterval(sendTick, 30);
-      } catch (err) {
-        statusEl.textContent = `Error: ${err.message}`;
-      }
+      } catch (err) { statusEl.textContent = `Error: ${err.message}`; }
     };
 
-    lightsBtn.onclick = toggleLights;
-
-    document.querySelectorAll('.pad-btn').forEach((btn) => {
+    document.querySelectorAll('.pad-btn').forEach(btn => {
       const k = btn.dataset.key;
-      const set = (v) => {
-        keys[k] = v;
-        btn.classList.toggle('active', v);
-      };
-      btn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        set(true);
-      });
+      const set = v => { keys[k] = v; btn.classList.toggle('active', v); };
+      btn.addEventListener('pointerdown', e => { e.preventDefault(); set(true); });
       btn.addEventListener('pointerup', () => set(false));
       btn.addEventListener('pointerleave', () => set(false));
       btn.addEventListener('pointercancel', () => set(false));
     });
 
-    const keyBindings = {
-      ArrowUp: 'fwd', KeyW: 'fwd',
-      ArrowDown: 'back', KeyS: 'back',
-      ArrowLeft: 'left', KeyA: 'left',
-      ArrowRight: 'right', KeyD: 'right'
-    };
-
-    window.addEventListener('keydown', (e) => {
+    const keyBindings = { ArrowUp: 'fwd', KeyW: 'fwd', ArrowDown: 'back', KeyS: 'back', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+    window.addEventListener('keydown', e => {
+      if (e.code === 'KeyC') toggleCruise();
+      if (e.code === 'Space') { e.preventDefault(); toggleParkingBrake(); }
       const k = keyBindings[e.code];
-      if (k) {
-        keys[k] = true;
-        document.querySelector(`.pad-btn[data-key="${k}"]`)?.classList.add('active');
-      }
+      if (k) { keys[k] = true; document.querySelector(`.pad-btn[data-key="${k}"]`)?.classList.add('active'); }
     });
-
-    window.addEventListener('keyup', (e) => {
+    window.addEventListener('keyup', e => {
       const k = keyBindings[e.code];
-      if (k) {
-        keys[k] = false;
-        document.querySelector(`.pad-btn[data-key="${k}"]`)?.classList.remove('active');
-      }
+      if (k) { keys[k] = false; document.querySelector(`.pad-btn[data-key="${k}"]`)?.classList.remove('active'); }
     });
   </script>
 </body>
 </html>
+
 
