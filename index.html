@@ -433,14 +433,14 @@
       turboGain = audioCtx.createGain();
       masterGain = audioCtx.createGain();
 
-      oscPrimary.type = 'sawtooth';
-      oscSub.type = 'triangle';
-      oscRasp.type = 'sawtooth';
+      oscPrimary.type = 'triangle';
+      oscSub.type = 'sine';
+      oscRasp.type = 'triangle';
       oscTurbo.type = 'sine';
       exhaustFilter.type = 'lowpass';
-      exhaustFilter.frequency.value = 180;
-      exhaustFilter.Q.value = 2.8;
-      raspGain.gain.value = 0.02;
+      exhaustFilter.frequency.value = 150;
+      exhaustFilter.Q.value = 1.1;
+      raspGain.gain.value = 0.0;
       turboGain.gain.value = 0.0;
       masterGain.gain.value = 0.0;
 
@@ -531,7 +531,7 @@
       soundBtn.textContent = soundEnabled ? '🔊 Sound: ON (□)' : '🔇 Sound: OFF (□)';
       soundBtn.classList.toggle('active', soundEnabled);
       if (!soundEnabled) customAudio.pause();
-      if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.18 : 0.0, audioCtx.currentTime, 0.05);
+      if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.08 : 0.0, audioCtx.currentTime, 0.05);
     }
     soundBtn.onclick = toggleSound;
 
@@ -539,7 +539,7 @@
       if (!soundEnabled) return;
       if (soundProfile === 'custom' && customAudioUrl) {
         if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
-        customAudio.playbackRate = Math.max(0.7, Math.min(2.0, 0.75 + (rpm / 7400) * 1.1));
+        customAudio.playbackRate = Math.max(0.7, Math.min(1.8, 0.75 + (rpm / 7400) * 0.9));
         if (rpm > 1050 && customAudio.paused) customAudio.play().catch(() => {});
         else if (rpm <= 1050 && !customAudio.paused) customAudio.pause();
         return;
@@ -547,29 +547,32 @@
       customAudio.pause();
       if (!audioCtx || !oscPrimary) return;
       const now = audioCtx.currentTime;
+      const rpmRatio = Math.max(0, Math.min(1, (rpm - 850) / 6550));
+
       if (soundProfile === 'ev') {
         oscPrimary.type = 'sine';
         oscSub.type = 'sine';
-        oscPrimary.frequency.setTargetAtTime(160 + (rpm / 7400) * 620, now, 0.03);
-        oscSub.frequency.setTargetAtTime(320 + (rpm / 7400) * 1240, now, 0.03);
-        raspGain.gain.setTargetAtTime(0, now, 0.03);
-        turboGain.gain.setTargetAtTime(0, now, 0.03);
-        exhaustFilter.frequency.setTargetAtTime(1400, now, 0.04);
-        masterGain.gain.setTargetAtTime(0.11 + throttle * 0.1, now, 0.04);
+        oscPrimary.frequency.setTargetAtTime(110 + rpmRatio * 340, now, 0.04);
+        oscSub.frequency.setTargetAtTime(220 + rpmRatio * 680, now, 0.04);
+        raspGain.gain.setTargetAtTime(0, now, 0.04);
+        turboGain.gain.setTargetAtTime(0, now, 0.04);
+        exhaustFilter.frequency.setTargetAtTime(900, now, 0.04);
+        masterGain.gain.setTargetAtTime(0.06 + throttle * 0.06, now, 0.04);
         return;
       }
-      const baseHz = (rpm / 60) * 1.24;
-      oscPrimary.type = 'sawtooth';
-      oscSub.type = 'triangle';
-      oscRasp.type = 'sawtooth';
-      oscPrimary.frequency.setTargetAtTime(baseHz, now, 0.03);
-      oscSub.frequency.setTargetAtTime(baseHz * 0.5, now, 0.03);
-      oscRasp.frequency.setTargetAtTime(baseHz * 1.75, now, 0.03);
-      raspGain.gain.setTargetAtTime(rpm > 3300 ? ((rpm - 3300) / 4100) * 0.085 : 0.012, now, 0.035);
-      oscTurbo.frequency.setTargetAtTime(1050 + (rpm / 7400) * 1650, now, 0.04);
-      turboGain.gain.setTargetAtTime(throttle > 0.2 ? throttle * (rpm / 7400) * 0.024 : 0.0, now, 0.04);
-      exhaustFilter.frequency.setTargetAtTime(150 + (rpm / 7400) * 720 + throttle * 250, now, 0.035);
-      masterGain.gain.setTargetAtTime(0.18 + throttle * 0.14, now, 0.03);
+
+      const baseHz = 24 + rpmRatio * 125;
+      oscPrimary.type = soundProfile === 'g80' ? 'sawtooth' : 'triangle';
+      oscSub.type = 'sine';
+      oscRasp.type = 'triangle';
+      oscPrimary.frequency.setTargetAtTime(baseHz, now, 0.04);
+      oscSub.frequency.setTargetAtTime(baseHz * 0.5, now, 0.04);
+      oscRasp.frequency.setTargetAtTime(baseHz * 1.5, now, 0.04);
+      raspGain.gain.setTargetAtTime(rpmRatio > 0.45 ? (rpmRatio - 0.45) * 0.035 : 0.005, now, 0.04);
+      oscTurbo.frequency.setTargetAtTime(420 + rpmRatio * 520, now, 0.05);
+      turboGain.gain.setTargetAtTime(throttle > 0.25 ? throttle * rpmRatio * 0.008 : 0.0, now, 0.05);
+      exhaustFilter.frequency.setTargetAtTime(140 + rpmRatio * 280 + throttle * 110, now, 0.04);
+      masterGain.gain.setTargetAtTime(0.08 + throttle * 0.07, now, 0.04);
     }
 
     function getActiveGearCap() {
@@ -694,7 +697,6 @@
     function readInputs() {
       let gasInput = keys.fwd ? 1.0 : 0.0;
       let brakeRevInput = keys.back ? 1.0 : 0.0;
-      // Steering intentionally NOT bound to D-Pad (buttons 14/15) — analog sticks only
       let left = keys.left, right = keys.right;
 
       const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : Array.of();
@@ -731,14 +733,12 @@
         if (r1P && !prevR1) shiftGear(1);
         prevL1 = l1P; prevR1 = r1P;
 
-        // Horn on L3 (10), R3 (11), or D-Pad Up (12)
         const l3P = Boolean(gp.buttons.at(10)?.pressed);
         const r3P = Boolean(gp.buttons.at(11)?.pressed);
         const upP = Boolean(gp.buttons.at(12)?.pressed);
         if ((l3P && !prevL3) || (r3P && !prevR3) || (upP && !prevDpadUp)) playHorn();
         prevL3 = l3P; prevR3 = r3P; prevDpadUp = upP;
 
-        // Toggle Auto/Manual shift on Options (9) or Share (8)
         const optP = Boolean(gp.buttons.at(9)?.pressed || gp.buttons.at(8)?.pressed);
         if (optP && !prevOptions) toggleShiftMode();
         prevOptions = optP;
@@ -957,3 +957,4 @@
   </script>
 </body>
 </html>
+
