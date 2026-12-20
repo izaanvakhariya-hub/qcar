@@ -204,7 +204,7 @@
 
     <div class="meta-bar">
       <span class="pill">BLE Battery: <strong id="bleBattery">--%</strong></span>
-      <span class="pill">Sound: <strong id="soundModeLabel">Street G80</strong></span>
+      <span class="pill">Sound: <strong id="soundModeLabel">Soft Low Rumble</strong></span>
       <span class="pill" id="gearCapPill">Cap: AUTO (80%)</span>
     </div>
 
@@ -269,7 +269,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      Tip: Web Bluetooth needs HTTPS (GitHub Pages) or localhost in Chrome/Edge. Leave BLE Prefix blank if scan misses your car.
+      Bluetooth connected and controller ready. Toggle Sound ON/OFF anytime with □ or the Sound button.
     </div>
   </div>
 
@@ -316,17 +316,17 @@
       </div>
 
       <div class="modal-section">
-        <h3>Street G80 / Engine / EV / Horn Sounds</h3>
+        <h3>Simple Built-In Sound & Horn</h3>
         <div class="field-row">
-          <label for="soundProfileSelect">Sound Profile</label>
+          <label for="soundProfileSelect">Sound Style</label>
           <select id="soundProfileSelect">
-            <option value="g80">Street G80 (S58 Street + Pops)</option>
-            <option value="ev">EV Electric Whir</option>
-            <option value="custom">Custom Audio File</option>
+            <option value="soft">Soft Low Rumble (No Files)</option>
+            <option value="ev">Quiet EV Hum</option>
+            <option value="custom">Single Audio File</option>
           </select>
         </div>
         <div class="field-row">
-          <label for="customAudioFile">Upload Sound</label>
+          <label for="customAudioFile">Optional Sound File</label>
           <input id="customAudioFile" type="file" accept="audio/*" style="max-width:195px;" />
         </div>
         <div class="field-row">
@@ -378,7 +378,7 @@
     let prevCross = false, prevCircle = false, prevSquare = false, prevTriangle = false;
     let prevL1 = false, prevR1 = false, prevL3 = false, prevR3 = false, prevDpadUp = false, prevOptions = false;
 
-    let soundProfile = 'g80', hornTone = 'dual', stickDeadzone = 0.25, customAudioUrl = null;
+    let soundProfile = 'soft', hornTone = 'dual', stickDeadzone = 0.25, customAudioUrl = null;
     const customAudio = new Audio();
     customAudio.loop = true;
 
@@ -417,43 +417,33 @@
       telemetryLogEl.textContent = `[${time}] ${msg}`;
     }
 
-    let audioCtx = null, soundEnabled = false, oscPrimary = null, oscSub = null, oscRasp = null, oscTurbo = null;
-    let exhaustFilter = null, raspGain = null, turboGain = null, masterGain = null;
+    // Calm, low-rumble synthesizer (no harsh buzz or high-pitched whine)
+    let audioCtx = null, soundEnabled = false, oscLow = null, oscSub = null, lowpass = null, masterGain = null;
 
     function initAudio() {
       if (audioCtx) return;
       const AC = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AC();
-      oscPrimary = audioCtx.createOscillator();
+
+      oscLow = audioCtx.createOscillator();
       oscSub = audioCtx.createOscillator();
-      oscRasp = audioCtx.createOscillator();
-      oscTurbo = audioCtx.createOscillator();
-      exhaustFilter = audioCtx.createBiquadFilter();
-      raspGain = audioCtx.createGain();
-      turboGain = audioCtx.createGain();
+      lowpass = audioCtx.createBiquadFilter();
       masterGain = audioCtx.createGain();
 
-      oscPrimary.type = 'triangle';
+      oscLow.type = 'triangle';
       oscSub.type = 'sine';
-      oscRasp.type = 'triangle';
-      oscTurbo.type = 'sine';
-      exhaustFilter.type = 'lowpass';
-      exhaustFilter.frequency.value = 150;
-      exhaustFilter.Q.value = 1.1;
-      raspGain.gain.value = 0.0;
-      turboGain.gain.value = 0.0;
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 180;
+      lowpass.Q.value = 0.7;
       masterGain.gain.value = 0.0;
 
-      oscPrimary.connect(exhaustFilter);
-      oscSub.connect(exhaustFilter);
-      oscRasp.connect(raspGain);
-      raspGain.connect(exhaustFilter);
-      exhaustFilter.connect(masterGain);
-      oscTurbo.connect(turboGain);
-      turboGain.connect(masterGain);
+      oscLow.connect(lowpass);
+      oscSub.connect(lowpass);
+      lowpass.connect(masterGain);
       masterGain.connect(audioCtx.destination);
 
-      oscPrimary.start(); oscSub.start(); oscRasp.start(); oscTurbo.start();
+      oscLow.start();
+      oscSub.start();
     }
 
     function playHorn() {
@@ -464,14 +454,14 @@
       freqs.forEach(f => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
+        osc.type = 'triangle';
         osc.frequency.setValueAtTime(f, now);
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(now);
-        osc.stop(now + 0.25);
+        osc.stop(now + 0.23);
       });
       logEvent(`Horn (${hornTone})`);
     }
@@ -480,48 +470,36 @@
     function playRedlineLimiterSound() {
       if (!soundEnabled || !audioCtx) return;
       const nowMs = performance.now();
-      if (nowMs - lastRedlineBleep < 125) return;
+      if (nowMs - lastRedlineBleep < 160) return;
       lastRedlineBleep = nowMs;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(205, now);
-      osc.frequency.linearRampToValueAtTime(130, now + 0.075);
-      gain.gain.setValueAtTime(0.085, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.linearRampToValueAtTime(105, now + 0.07);
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
-      osc.stop(now + 0.09);
+      osc.stop(now + 0.08);
     }
 
     function triggerBurbles(intensity = 1) {
-      if (!soundEnabled || !audioCtx || soundProfile !== 'g80') return;
-      const popCount = intensity > 0.7 ? 4 : 2;
+      if (!soundEnabled || !audioCtx || soundProfile !== 'soft') return;
       const now = audioCtx.currentTime;
-      for (let p = 0; p < popCount; p++) {
-        const start = now + p * (0.075 + Math.random() * 0.045);
-        const dur = 0.08;
-        const bufSize = Math.floor(audioCtx.sampleRate * dur);
-        const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufSize; i++) {
-          data.set(Float32Array.of((Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.022))), i);
-        }
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-        const bp = audioCtx.createBiquadFilter();
-        bp.type = 'lowpass';
-        bp.frequency.value = 190 + Math.random() * 90;
-        const popGain = audioCtx.createGain();
-        popGain.gain.setValueAtTime(Math.max(0.08, (0.48 - p * 0.07) * intensity), start);
-        popGain.gain.exponentialRampToValueAtTime(0.001, start + dur);
-        noise.connect(bp);
-        bp.connect(popGain);
-        popGain.connect(audioCtx.destination);
-        noise.start(start);
-      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(95, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+      gain.gain.setValueAtTime(0.045 * Math.min(1, intensity), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
     }
 
     function toggleSound() {
@@ -531,7 +509,7 @@
       soundBtn.textContent = soundEnabled ? '🔊 Sound: ON (□)' : '🔇 Sound: OFF (□)';
       soundBtn.classList.toggle('active', soundEnabled);
       if (!soundEnabled) customAudio.pause();
-      if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.08 : 0.0, audioCtx.currentTime, 0.05);
+      if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.07 : 0.0, audioCtx.currentTime, 0.05);
     }
     soundBtn.onclick = toggleSound;
 
@@ -539,40 +517,34 @@
       if (!soundEnabled) return;
       if (soundProfile === 'custom' && customAudioUrl) {
         if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
-        customAudio.playbackRate = Math.max(0.7, Math.min(1.8, 0.75 + (rpm / 7400) * 0.9));
+        customAudio.playbackRate = Math.max(0.75, Math.min(1.5, 0.8 + ((rpm - 850) / 6550) * 0.55));
         if (rpm > 1050 && customAudio.paused) customAudio.play().catch(() => {});
         else if (rpm <= 1050 && !customAudio.paused) customAudio.pause();
         return;
       }
       customAudio.pause();
-      if (!audioCtx || !oscPrimary) return;
+      if (!audioCtx || !oscLow) return;
       const now = audioCtx.currentTime;
-      const rpmRatio = Math.max(0, Math.min(1, (rpm - 850) / 6550));
+      const ratio = Math.max(0, Math.min(1, (rpm - 850) / 6550));
 
       if (soundProfile === 'ev') {
-        oscPrimary.type = 'sine';
+        oscLow.type = 'sine';
         oscSub.type = 'sine';
-        oscPrimary.frequency.setTargetAtTime(110 + rpmRatio * 340, now, 0.04);
-        oscSub.frequency.setTargetAtTime(220 + rpmRatio * 680, now, 0.04);
-        raspGain.gain.setTargetAtTime(0, now, 0.04);
-        turboGain.gain.setTargetAtTime(0, now, 0.04);
-        exhaustFilter.frequency.setTargetAtTime(900, now, 0.04);
-        masterGain.gain.setTargetAtTime(0.06 + throttle * 0.06, now, 0.04);
+        oscLow.frequency.setTargetAtTime(95 + ratio * 210, now, 0.05);
+        oscSub.frequency.setTargetAtTime(190 + ratio * 420, now, 0.05);
+        lowpass.frequency.setTargetAtTime(520, now, 0.05);
+        masterGain.gain.setTargetAtTime(0.04 + throttle * 0.04, now, 0.05);
         return;
       }
 
-      const baseHz = 24 + rpmRatio * 125;
-      oscPrimary.type = soundProfile === 'g80' ? 'sawtooth' : 'triangle';
+      // Soft low rumble capped around 35Hz–115Hz so it stays gentle and non-fatiguing
+      const hz = 34 + ratio * 78;
+      oscLow.type = 'triangle';
       oscSub.type = 'sine';
-      oscRasp.type = 'triangle';
-      oscPrimary.frequency.setTargetAtTime(baseHz, now, 0.04);
-      oscSub.frequency.setTargetAtTime(baseHz * 0.5, now, 0.04);
-      oscRasp.frequency.setTargetAtTime(baseHz * 1.5, now, 0.04);
-      raspGain.gain.setTargetAtTime(rpmRatio > 0.45 ? (rpmRatio - 0.45) * 0.035 : 0.005, now, 0.04);
-      oscTurbo.frequency.setTargetAtTime(420 + rpmRatio * 520, now, 0.05);
-      turboGain.gain.setTargetAtTime(throttle > 0.25 ? throttle * rpmRatio * 0.008 : 0.0, now, 0.05);
-      exhaustFilter.frequency.setTargetAtTime(140 + rpmRatio * 280 + throttle * 110, now, 0.04);
-      masterGain.gain.setTargetAtTime(0.08 + throttle * 0.07, now, 0.04);
+      oscLow.frequency.setTargetAtTime(hz, now, 0.05);
+      oscSub.frequency.setTargetAtTime(hz * 0.5, now, 0.05);
+      lowpass.frequency.setTargetAtTime(135 + ratio * 165 + throttle * 55, now, 0.05);
+      masterGain.gain.setTargetAtTime(0.055 + throttle * 0.045, now, 0.05);
     }
 
     function getActiveGearCap() {
@@ -606,7 +578,7 @@
       if (manualShift && currentGear === 'D') {
         const prevIdx = manualGearIndex;
         manualGearIndex = Math.max(0, Math.min(MANUAL_GEAR_CAPS.length - 1, manualGearIndex + dir));
-        if (manualGearIndex > prevIdx) triggerBurbles(0.42);
+        if (manualGearIndex > prevIdx) triggerBurbles(0.4);
         updateShiftUI();
         logEvent(`Manual gear: M${manualGearIndex + 1} (cap ${getActiveGearCap()}%)`);
         return;
@@ -957,4 +929,3 @@
   </script>
 </body>
 </html>
-
