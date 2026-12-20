@@ -204,7 +204,7 @@
 
     <div class="meta-bar">
       <span class="pill">BLE Battery: <strong id="bleBattery">--%</strong></span>
-      <span class="pill">Sound: <strong id="soundModeLabel">Soft Low Rumble</strong></span>
+      <span class="pill">Sound: <strong id="soundModeLabel">Quiet EV Hum</strong></span>
       <span class="pill" id="gearCapPill">Cap: AUTO (80%)</span>
     </div>
 
@@ -269,7 +269,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      Bluetooth connected and controller ready. Toggle Sound ON/OFF anytime with □ or the Sound button.
+      EV pitch climbs toward redline and drops on shifts; auto gear shifts when RPM gets too low or too high.
     </div>
   </div>
 
@@ -316,12 +316,12 @@
       </div>
 
       <div class="modal-section">
-        <h3>Simple Built-In Sound & Horn</h3>
+        <h3>EV Redline Sweep & Horn</h3>
         <div class="field-row">
           <label for="soundProfileSelect">Sound Style</label>
           <select id="soundProfileSelect">
-            <option value="soft">Soft Low Rumble (No Files)</option>
-            <option value="ev">Quiet EV Hum</option>
+            <option value="ev">Quiet EV Hum (Redline Sweep)</option>
+            <option value="soft">Soft Low Rumble</option>
             <option value="custom">Single Audio File</option>
           </select>
         </div>
@@ -372,13 +372,13 @@
     let writeChar = null, lightsOn = true, maxSpeed = 80, bleBatteryPct = null;
     let currentGear = 'D', manualShift = false, manualGearIndex = 0;
     let parkingBrake = false, cruiseActive = false, cruiseSpeed = 0;
-    let lastLiveForwardSpeed = 0, driveSeconds = 0, currentRpm = 850, prevThrottle = 0, prevStep = 0;
-    let redlineBounceTimer = 0, lastRedlineBleep = 0;
+    let lastLiveForwardSpeed = 0, driveSeconds = 0, currentRpm = 850, prevThrottle = 0;
+    let redlineBounceTimer = 0, lastRedlineBleep = 0, lastAutoShiftMs = 0;
 
     let prevCross = false, prevCircle = false, prevSquare = false, prevTriangle = false;
     let prevL1 = false, prevR1 = false, prevL3 = false, prevR3 = false, prevDpadUp = false, prevOptions = false;
 
-    let soundProfile = 'soft', hornTone = 'dual', stickDeadzone = 0.25, customAudioUrl = null;
+    let soundProfile = 'ev', hornTone = 'dual', stickDeadzone = 0.25, customAudioUrl = null;
     const customAudio = new Audio();
     customAudio.loop = true;
 
@@ -417,7 +417,6 @@
       telemetryLogEl.textContent = `[${time}] ${msg}`;
     }
 
-    // Calm, low-rumble synthesizer (no harsh buzz or high-pitched whine)
     let audioCtx = null, soundEnabled = false, oscLow = null, oscSub = null, lowpass = null, masterGain = null;
 
     function initAudio() {
@@ -430,10 +429,10 @@
       lowpass = audioCtx.createBiquadFilter();
       masterGain = audioCtx.createGain();
 
-      oscLow.type = 'triangle';
+      oscLow.type = 'sine';
       oscSub.type = 'sine';
       lowpass.type = 'lowpass';
-      lowpass.frequency.value = 180;
+      lowpass.frequency.value = 900;
       lowpass.Q.value = 0.7;
       masterGain.gain.value = 0.0;
 
@@ -444,6 +443,18 @@
 
       oscLow.start();
       oscSub.start();
+    }
+
+    // Brief pitch drop right when a gear shift happens so the EV tone resets low and climbs again
+    function triggerShiftPitchDrop() {
+      if (!soundEnabled || !audioCtx || !oscLow || !oscSub) return;
+      const now = audioCtx.currentTime;
+      oscLow.frequency.cancelScheduledValues(now);
+      oscSub.frequency.cancelScheduledValues(now);
+      oscLow.frequency.setValueAtTime(115, now);
+      oscSub.frequency.setValueAtTime(230, now);
+      oscLow.frequency.exponentialRampToValueAtTime(85, now + 0.09);
+      oscSub.frequency.exponentialRampToValueAtTime(170, now + 0.09);
     }
 
     function playHorn() {
@@ -470,36 +481,20 @@
     function playRedlineLimiterSound() {
       if (!soundEnabled || !audioCtx) return;
       const nowMs = performance.now();
-      if (nowMs - lastRedlineBleep < 160) return;
+      if (nowMs - lastRedlineBleep < 140) return;
       lastRedlineBleep = nowMs;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(150, now);
-      osc.frequency.linearRampToValueAtTime(105, now + 0.07);
-      gain.gain.setValueAtTime(0.045, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.linearRampToValueAtTime(340, now + 0.065);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
-      osc.stop(now + 0.08);
-    }
-
-    function triggerBurbles(intensity = 1) {
-      if (!soundEnabled || !audioCtx || soundProfile !== 'soft') return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(95, now);
-      osc.frequency.exponentialRampToValueAtTime(52, now + 0.11);
-      gain.gain.setValueAtTime(0.045 * Math.min(1, intensity), now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.13);
+      osc.stop(now + 0.075);
     }
 
     function toggleSound() {
@@ -509,7 +504,7 @@
       soundBtn.textContent = soundEnabled ? '🔊 Sound: ON (□)' : '🔇 Sound: OFF (□)';
       soundBtn.classList.toggle('active', soundEnabled);
       if (!soundEnabled) customAudio.pause();
-      if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.07 : 0.0, audioCtx.currentTime, 0.05);
+      if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.08 : 0.0, audioCtx.currentTime, 0.04);
     }
     soundBtn.onclick = toggleSound;
 
@@ -517,7 +512,7 @@
       if (!soundEnabled) return;
       if (soundProfile === 'custom' && customAudioUrl) {
         if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
-        customAudio.playbackRate = Math.max(0.75, Math.min(1.5, 0.8 + ((rpm - 850) / 6550) * 0.55));
+        customAudio.playbackRate = Math.max(0.75, Math.min(1.8, 0.75 + ((rpm - 850) / 6550) * 0.95));
         if (rpm > 1050 && customAudio.paused) customAudio.play().catch(() => {});
         else if (rpm <= 1050 && !customAudio.paused) customAudio.pause();
         return;
@@ -527,28 +522,29 @@
       const now = audioCtx.currentTime;
       const ratio = Math.max(0, Math.min(1, (rpm - 850) / 6550));
 
-      if (soundProfile === 'ev') {
-        oscLow.type = 'sine';
+      if (soundProfile === 'soft') {
+        const hz = 34 + ratio * 78;
+        oscLow.type = 'triangle';
         oscSub.type = 'sine';
-        oscLow.frequency.setTargetAtTime(95 + ratio * 210, now, 0.05);
-        oscSub.frequency.setTargetAtTime(190 + ratio * 420, now, 0.05);
-        lowpass.frequency.setTargetAtTime(520, now, 0.05);
-        masterGain.gain.setTargetAtTime(0.04 + throttle * 0.04, now, 0.05);
+        oscLow.frequency.setTargetAtTime(hz, now, 0.04);
+        oscSub.frequency.setTargetAtTime(hz * 0.5, now, 0.04);
+        lowpass.frequency.setTargetAtTime(140 + ratio * 170 + throttle * 55, now, 0.04);
+        masterGain.gain.setTargetAtTime(0.06 + throttle * 0.04, now, 0.04);
         return;
       }
 
-      // Soft low rumble capped around 35Hz–115Hz so it stays gentle and non-fatiguing
-      const hz = 34 + ratio * 78;
-      oscLow.type = 'triangle';
-      oscSub.type = 'sine';
-      oscLow.frequency.setTargetAtTime(hz, now, 0.05);
-      oscSub.frequency.setTargetAtTime(hz * 0.5, now, 0.05);
-      lowpass.frequency.setTargetAtTime(135 + ratio * 165 + throttle * 55, now, 0.05);
-      masterGain.gain.setTargetAtTime(0.055 + throttle * 0.045, now, 0.05);
+      // EV sound: rises cleanly as RPM climbs toward redline (850 -> 7400 RPM)
+      oscLow.type = 'sine';
+      oscSub.type = 'triangle';
+      const baseEvHz = 95 + ratio * 465;
+      oscLow.frequency.setTargetAtTime(baseEvHz, now, 0.025);
+      oscSub.frequency.setTargetAtTime(baseEvHz * 1.5, now, 0.025);
+      lowpass.frequency.setTargetAtTime(360 + ratio * 1250, now, 0.03);
+      masterGain.gain.setTargetAtTime(0.055 + throttle * 0.065 + ratio * 0.025, now, 0.03);
     }
 
     function getActiveGearCap() {
-      if (!manualShift || currentGear !== 'D') return maxSpeed;
+      if (currentGear !== 'D') return maxSpeed;
       return Math.max(10, Math.round(maxSpeed * MANUAL_GEAR_CAPS[manualGearIndex]));
     }
 
@@ -556,13 +552,13 @@
       shiftModeBtn.textContent = `Shift: ${manualShift ? 'MANUAL' : 'AUTO'}`;
       manualGearBadge.textContent = `M${manualGearIndex + 1}`;
       const cap = getActiveGearCap();
-      gearCapPill.textContent = manualShift ? `M${manualGearIndex + 1} Cap: ${cap}%` : `Cap: AUTO (${maxSpeed}%)`;
+      gearCapPill.textContent = manualShift ? `M${manualGearIndex + 1} Cap: ${cap}%` : `AUTO M${manualGearIndex + 1} (${cap}%)`;
     }
 
     function toggleShiftMode() {
       manualShift = !manualShift;
       updateShiftUI();
-      logEvent(`Shift mode: ${manualShift ? 'MANUAL (M1-M6)' : 'AUTOMATIC'}`);
+      logEvent(`Shift mode: ${manualShift ? 'MANUAL (M1-M6)' : 'AUTO RPM GEARING'}`);
     }
     shiftModeBtn.onclick = toggleShiftMode;
 
@@ -574,13 +570,16 @@
     }
     document.querySelectorAll('.gear-btn').forEach(b => b.onclick = () => setGear(b.dataset.gear));
 
-    function shiftGear(dir) {
-      if (manualShift && currentGear === 'D') {
+    function shiftGear(dir, isAuto = false) {
+      if (currentGear === 'D') {
         const prevIdx = manualGearIndex;
         manualGearIndex = Math.max(0, Math.min(MANUAL_GEAR_CAPS.length - 1, manualGearIndex + dir));
-        if (manualGearIndex > prevIdx) triggerBurbles(0.4);
-        updateShiftUI();
-        logEvent(`Manual gear: M${manualGearIndex + 1} (cap ${getActiveGearCap()}%)`);
+        if (manualGearIndex !== prevIdx) {
+          triggerShiftPitchDrop();
+          currentRpm = dir > 0 ? 2350 : 4100;
+          updateShiftUI();
+          logEvent(`${isAuto ? 'Auto' : 'Manual'} shift -> M${manualGearIndex + 1}`);
+        }
         return;
       }
       const next = Math.max(0, Math.min(3, GEARS.indexOf(currentGear) + dir));
@@ -588,8 +587,8 @@
       logEvent(`Gear: ${currentGear}`);
     }
 
-    document.getElementById('gearDownBtn').onclick = () => shiftGear(-1);
-    document.getElementById('gearUpBtn').onclick = () => shiftGear(1);
+    document.getElementById('gearDownBtn').onclick = () => shiftGear(-1, false);
+    document.getElementById('gearUpBtn').onclick = () => shiftGear(1, false);
 
     function toggleParkingBrake() {
       parkingBrake = !parkingBrake;
@@ -701,8 +700,8 @@
 
         const l1P = Boolean(gp.buttons.at(4)?.pressed);
         const r1P = Boolean(gp.buttons.at(5)?.pressed);
-        if (l1P && !prevL1) shiftGear(-1);
-        if (r1P && !prevR1) shiftGear(1);
+        if (l1P && !prevL1) shiftGear(-1, false);
+        if (r1P && !prevR1) shiftGear(1, false);
         prevL1 = l1P; prevR1 = r1P;
 
         const l3P = Boolean(gp.buttons.at(10)?.pressed);
@@ -743,7 +742,7 @@
           motorFwd = true;
           const manualSpeed = Math.max(10, Math.round(activeGearCap * gasInput));
           activeSpeed = displaySpeed = cruiseActive ? Math.min(activeGearCap, Math.max(manualSpeed, cruiseSpeed)) : manualSpeed;
-          statusLabel = cruiseActive ? 'CRUISE' : (manualShift ? `M${manualGearIndex + 1}` : 'STREET');
+          statusLabel = cruiseActive ? 'CRUISE' : `M${manualGearIndex + 1}`;
           gaugeColor = cruiseActive ? '#38bdf8' : gaugeColor;
           lastLiveForwardSpeed = manualSpeed;
         } else if (cruiseActive) {
@@ -753,24 +752,39 @@
       }
 
       const effectiveThrottle = cruiseActive && gasInput < 0.1 ? (cruiseSpeed / 100) : gasInput;
-      let targetRpm = 850, virtualGear = 1, atRedline = false;
+      let targetRpm = 850, atRedline = false;
 
       if (isLocked) {
         targetRpm = 850 + effectiveThrottle * 6550;
         atRedline = effectiveThrottle > 0.88;
-      } else if (manualShift && currentGear === 'D') {
+      } else if (currentGear === 'D') {
         const gearFloor = manualGearIndex === 0 ? 0 : Math.round(maxSpeed * MANUAL_GEAR_CAPS[manualGearIndex - 1]);
         const span = Math.max(1, activeGearCap - gearFloor);
         const progressInGear = Math.max(0, Math.min(1, (displaySpeed - gearFloor) / span));
-        targetRpm = 1800 + progressInGear * 5200 + (effectiveThrottle > 0.7 && progressInGear > 0.92 ? 400 : 0);
+        targetRpm = displaySpeed > 0
+          ? 1750 + progressInGear * 5350 + (effectiveThrottle > 0.7 && progressInGear > 0.92 ? 300 : 0)
+          : 850 + effectiveThrottle * 900;
+
+        const nowMs = performance.now();
+        if (!manualShift && nowMs - lastAutoShiftMs > 360) {
+          // Upshift when RPM gets too high near redline
+          if (displaySpeed > 12 && progressInGear >= 0.92 && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
+            lastAutoShiftMs = nowMs;
+            shiftGear(1, true);
+          }
+          // Downshift when RPM drops too low for current gear (e.g. M3 -> M2)
+          else if (manualGearIndex > 0 && currentRpm < 1950 && displaySpeed < gearFloor + span * 0.35) {
+            lastAutoShiftMs = nowMs;
+            shiftGear(-1, true);
+          }
+        }
+
         if (effectiveThrottle > 0.75 && progressInGear >= 0.94 && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
           atRedline = true;
-          statusLabel = `M${manualGearIndex + 1} · REDLINE! SHIFT UP`;
+          statusLabel = `M${manualGearIndex + 1} · REDLINE`;
+        } else {
+          statusLabel = `M${manualGearIndex + 1} · ${manualShift ? 'MAN' : 'AUTO'}`;
         }
-      } else if (displaySpeed > 0) {
-        virtualGear = Math.min(8, Math.floor(displaySpeed / 13) + 1);
-        targetRpm = 2400 + ((displaySpeed % 13) / 13) * 4800;
-        if (currentGear === 'D') statusLabel = `${statusLabel} · D${virtualGear}`;
       }
 
       if (atRedline) {
@@ -781,10 +795,7 @@
         redlineBounceTimer = 0;
       }
 
-      if (!manualShift && currentGear === 'D' && virtualGear > prevStep && displaySpeed > 15) triggerBurbles(0.45);
-      prevStep = virtualGear;
       currentRpm += (targetRpm - currentRpm) * 0.28;
-      if (prevThrottle > 0.5 && effectiveThrottle < 0.1 && currentRpm > 4200) triggerBurbles((currentRpm - 4000) / 3400);
       prevThrottle = effectiveThrottle;
 
       updateGauge(displaySpeed, currentRpm, statusLabel, gaugeColor, atRedline);
@@ -878,8 +889,8 @@
       if (e.code === keybinds.parkBrake) { e.preventDefault(); toggleParkingBrake(); }
       if (e.code === keybinds.horn) playHorn();
       if (e.code === keybinds.lights && !lightsBtn.disabled) toggleLights();
-      if (e.code === keybinds.gearDown) shiftGear(-1);
-      if (e.code === keybinds.gearUp) shiftGear(1);
+      if (e.code === keybinds.gearDown) shiftGear(-1, false);
+      if (e.code === keybinds.gearUp) shiftGear(1, false);
       const matched = Object.entries(keybinds).find(([k, code]) => code === e.code && ['fwd', 'back', 'left', 'right'].includes(k));
       if (matched) {
         const k = matched[0];
