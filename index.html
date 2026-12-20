@@ -145,10 +145,10 @@
     .pill { background: var(--box-bg); border: 1px solid var(--card-border); padding: 0.25rem 0.6rem; border-radius: 999px; }
 
     .dash-box { background: var(--box-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 0.8rem; margin: 0.65rem auto; max-width: 360px; }
-    .gauge-wrap { position: relative; width: 190px; height: 112px; margin: 0 auto; }
+    .gauge-wrap { position: relative; width: 196px; height: 114px; margin: 0 auto; }
     .gauge-wrap svg { width: 100%; height: 100%; overflow: visible; }
     .gauge-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 2px; }
-    .gauge-num { font-size: 1.9rem; font-weight: 800; line-height: 1; color: var(--text-main); }
+    .gauge-num { font-size: 1.8rem; font-weight: 800; line-height: 1; color: var(--text-main); font-variant-numeric: tabular-nums; }
     .gauge-rpm { font-size: 0.76rem; font-weight: 700; color: var(--accent); margin-top: 3px; }
     .gauge-rpm.redline { color: var(--danger); }
 
@@ -215,8 +215,8 @@
           <path id="gaugeArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#38bdf8" stroke-width="14" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" />
         </svg>
         <div class="gauge-text">
-          <div id="gaugeNum" class="gauge-num">0%</div>
-          <div id="gaugeRpm" class="gauge-rpm">850 RPM · IDLE</div>
+          <div id="gaugeNum" class="gauge-num">850</div>
+          <div id="gaugeRpm" class="gauge-rpm">RPM · M1 · AUTO · 0%</div>
         </div>
       </div>
 
@@ -269,7 +269,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      QCAR VBT battery notifications + EV sweep + smooth coasting + firm braking ready.
+      RPM tachometer gauge active (850–7,400 RPM) with EV sweep, coasting, firm braking & VBT battery.
     </div>
   </div>
 
@@ -369,11 +369,13 @@
 
     const MANUAL_GEAR_CAPS = [0.22, 0.38, 0.55, 0.72, 0.88, 1.0];
     const GEARS = Array.of('P', 'R', 'N', 'D');
+    const MIN_RPM = 850;
+    const MAX_RPM = 7400;
 
     let writeChar = null, lightsOn = true, maxSpeed = 80, bleBatteryPct = null;
     let currentGear = 'D', manualShift = false, manualGearIndex = 0;
     let parkingBrake = false, cruiseActive = false, cruiseSpeed = 0;
-    let lastLiveForwardSpeed = 0, driveSeconds = 0, currentRpm = 850, prevThrottle = 0;
+    let lastLiveForwardSpeed = 0, driveSeconds = 0, currentRpm = MIN_RPM, prevThrottle = 0;
     let coastSpeed = 0;
     let redlineBounceTimer = 0, lastRedlineBleep = 0, lastAutoShiftMs = 0;
 
@@ -513,7 +515,7 @@
       if (!soundEnabled) return;
       if (soundProfile === 'custom' && customAudioUrl) {
         if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
-        customAudio.playbackRate = Math.max(0.75, Math.min(1.8, 0.75 + ((rpm - 850) / 6550) * 0.95));
+        customAudio.playbackRate = Math.max(0.75, Math.min(1.8, 0.75 + ((rpm - MIN_RPM) / (MAX_RPM - MIN_RPM)) * 0.95));
         if (rpm > 1050 && customAudio.paused) customAudio.play().catch(() => {});
         else if (rpm <= 1050 && !customAudio.paused) customAudio.pause();
         return;
@@ -521,7 +523,7 @@
       customAudio.pause();
       if (!audioCtx || !oscLow) return;
       const now = audioCtx.currentTime;
-      const ratio = Math.max(0, Math.min(1, (rpm - 850) / 6550));
+      const ratio = Math.max(0, Math.min(1, (rpm - MIN_RPM) / (MAX_RPM - MIN_RPM)));
 
       if (soundProfile === 'soft') {
         const hz = 34 + ratio * 78;
@@ -613,18 +615,21 @@
     }
     cruiseBtn.onclick = toggleCruise;
 
+    // Main gauge now displays live RPM (850..7400 RPM) and speed/gear info underneath
     function updateGauge(speedPct, rpm, statusText, color, atRedline) {
-      const clamped = Math.max(0, Math.min(100, speedPct));
-      gaugeArc.style.strokeDashoffset = (ARC_LENGTH - (ARC_LENGTH * clamped) / 100).toFixed(1);
-      gaugeArc.style.stroke = atRedline ? '#ff4d4d' : color;
-      gaugeNum.textContent = `${clamped}%`;
-      gaugeRpm.textContent = `${Math.round(rpm)} RPM · ${statusText}`;
-      gaugeRpm.classList.toggle('redline', atRedline);
+      const roundedRpm = Math.max(MIN_RPM, Math.min(MAX_RPM, Math.round(rpm)));
+      const rpmPct = ((roundedRpm - MIN_RPM) / (MAX_RPM - MIN_RPM)) * 100;
+      const clampedSpeed = Math.max(0, Math.min(100, speedPct));
+      gaugeArc.style.strokeDashoffset = (ARC_LENGTH - (ARC_LENGTH * rpmPct) / 100).toFixed(1);
+      gaugeArc.style.stroke = atRedline || roundedRpm >= 6800 ? '#ff4d4d' : color;
+      gaugeNum.textContent = `${roundedRpm}`;
+      gaugeRpm.textContent = `RPM · ${statusText} · ${clampedSpeed}%`;
+      gaugeRpm.classList.toggle('redline', atRedline || roundedRpm >= 6800);
       mainCard.classList.toggle('redline-flash', atRedline);
     }
 
     setInterval(() => {
-      if (writeChar && gaugeNum.textContent !== '0%') {
+      if (writeChar && coastSpeed > 0.5) {
         driveSeconds++;
         tripTimeEl.textContent = `${String(Math.floor(driveSeconds / 60)).padStart(2, '0')}:${String(driveSeconds % 60).padStart(2, '0')}`;
       }
@@ -725,7 +730,7 @@
 
       if (isLocked) {
         coastSpeed = 0;
-        statusLabel = parkingBrake ? 'PARK BRAKE REV' : (currentGear === 'N' ? 'NEUTRAL REV' : 'PARK');
+        statusLabel = parkingBrake ? 'PARK BRAKE' : (currentGear === 'N' ? 'NEUTRAL' : 'PARK');
         gaugeColor = '#e32219';
       } else if (brakeRevInput > 0.08) {
         const harshBrake = Math.min(1, brakeRevInput * 1.45);
@@ -758,7 +763,7 @@
         } else {
           coastSpeed = Math.max(0, coastSpeed - 0.65);
           displaySpeed = Math.round(coastSpeed);
-          statusLabel = displaySpeed > 0 ? 'COAST REV' : 'R · IDLE';
+          statusLabel = displaySpeed > 0 ? 'COAST REV' : 'REV IDLE';
         }
         lastLiveForwardSpeed = 0;
       } else if (currentGear === 'D') {
@@ -783,16 +788,16 @@
           displaySpeed = Math.round(coastSpeed);
           motorFwd = displaySpeed > 2;
           activeSpeed = displaySpeed > 2 ? Math.max(10, Math.min(activeGearCap, displaySpeed)) : activeGearCap;
-          statusLabel = displaySpeed > 0 ? `M${manualGearIndex + 1} · COASTING` : `M${manualGearIndex + 1} · IDLE`;
+          statusLabel = displaySpeed > 0 ? `M${manualGearIndex + 1} · COAST` : `M${manualGearIndex + 1} · IDLE`;
           lastLiveForwardSpeed = displaySpeed;
         }
       }
 
       const effectiveThrottle = cruiseActive && gasInput < 0.1 ? (cruiseSpeed / 100) : gasInput;
-      let targetRpm = 850, atRedline = false;
+      let targetRpm = MIN_RPM, atRedline = false;
 
       if (isLocked) {
-        targetRpm = 850 + effectiveThrottle * 6550;
+        targetRpm = MIN_RPM + effectiveThrottle * (MAX_RPM - MIN_RPM);
         atRedline = effectiveThrottle > 0.88;
       } else if (currentGear === 'D') {
         const gearFloor = manualGearIndex === 0 ? 0 : Math.round(maxSpeed * MANUAL_GEAR_CAPS[manualGearIndex - 1]);
@@ -800,7 +805,7 @@
         const progressInGear = Math.max(0, Math.min(1, (displaySpeed - gearFloor) / span));
         targetRpm = displaySpeed > 0
           ? 1650 + progressInGear * 5250 + (effectiveThrottle > 0.7 && progressInGear > 0.92 ? 250 : 0)
-          : 850 + effectiveThrottle * 700;
+          : MIN_RPM + effectiveThrottle * 700;
 
         const nowMs = performance.now();
         if (!manualShift && nowMs - lastAutoShiftMs > 420) {
