@@ -269,7 +269,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      EV pitch climbs toward redline and drops on shifts; auto gear shifts when RPM gets too low or too high.
+      Slow RPM ramp + smooth lift-off coasting + firm braking active.
     </div>
   </div>
 
@@ -373,6 +373,7 @@
     let currentGear = 'D', manualShift = false, manualGearIndex = 0;
     let parkingBrake = false, cruiseActive = false, cruiseSpeed = 0;
     let lastLiveForwardSpeed = 0, driveSeconds = 0, currentRpm = 850, prevThrottle = 0;
+    let coastSpeed = 0;
     let redlineBounceTimer = 0, lastRedlineBleep = 0, lastAutoShiftMs = 0;
 
     let prevCross = false, prevCircle = false, prevSquare = false, prevTriangle = false;
@@ -445,7 +446,6 @@
       oscSub.start();
     }
 
-    // Brief pitch drop right when a gear shift happens so the EV tone resets low and climbs again
     function triggerShiftPitchDrop() {
       if (!soundEnabled || !audioCtx || !oscLow || !oscSub) return;
       const now = audioCtx.currentTime;
@@ -526,21 +526,20 @@
         const hz = 34 + ratio * 78;
         oscLow.type = 'triangle';
         oscSub.type = 'sine';
-        oscLow.frequency.setTargetAtTime(hz, now, 0.04);
-        oscSub.frequency.setTargetAtTime(hz * 0.5, now, 0.04);
-        lowpass.frequency.setTargetAtTime(140 + ratio * 170 + throttle * 55, now, 0.04);
-        masterGain.gain.setTargetAtTime(0.06 + throttle * 0.04, now, 0.04);
+        oscLow.frequency.setTargetAtTime(hz, now, 0.05);
+        oscSub.frequency.setTargetAtTime(hz * 0.5, now, 0.05);
+        lowpass.frequency.setTargetAtTime(140 + ratio * 170 + throttle * 55, now, 0.05);
+        masterGain.gain.setTargetAtTime(0.06 + throttle * 0.04, now, 0.05);
         return;
       }
 
-      // EV sound: rises cleanly as RPM climbs toward redline (850 -> 7400 RPM)
       oscLow.type = 'sine';
       oscSub.type = 'triangle';
       const baseEvHz = 95 + ratio * 465;
-      oscLow.frequency.setTargetAtTime(baseEvHz, now, 0.025);
-      oscSub.frequency.setTargetAtTime(baseEvHz * 1.5, now, 0.025);
-      lowpass.frequency.setTargetAtTime(360 + ratio * 1250, now, 0.03);
-      masterGain.gain.setTargetAtTime(0.055 + throttle * 0.065 + ratio * 0.025, now, 0.03);
+      oscLow.frequency.setTargetAtTime(baseEvHz, now, 0.04);
+      oscSub.frequency.setTargetAtTime(baseEvHz * 1.5, now, 0.04);
+      lowpass.frequency.setTargetAtTime(360 + ratio * 1250, now, 0.04);
+      masterGain.gain.setTargetAtTime(0.055 + throttle * 0.065 + ratio * 0.025, now, 0.04);
     }
 
     function getActiveGearCap() {
@@ -576,7 +575,7 @@
         manualGearIndex = Math.max(0, Math.min(MANUAL_GEAR_CAPS.length - 1, manualGearIndex + dir));
         if (manualGearIndex !== prevIdx) {
           triggerShiftPitchDrop();
-          currentRpm = dir > 0 ? 2350 : 4100;
+          currentRpm = dir > 0 ? 2250 : 3750;
           updateShiftUI();
           logEvent(`${isAuto ? 'Auto' : 'Manual'} shift -> M${manualGearIndex + 1}`);
         }
@@ -724,31 +723,70 @@
       const isLocked = parkingBrake || currentGear === 'P' || currentGear === 'N';
 
       if (isLocked) {
+        coastSpeed = 0;
         statusLabel = parkingBrake ? 'PARK BRAKE REV' : (currentGear === 'N' ? 'NEUTRAL REV' : 'PARK');
         gaugeColor = '#e32219';
       } else if (brakeRevInput > 0.08) {
-        motorBack = true;
-        activeSpeed = displaySpeed = Math.max(10, Math.round(activeGearCap * brakeRevInput));
-        statusLabel = 'BRAKE / REV'; gaugeColor = '#f59e0b'; lastLiveForwardSpeed = 0;
+        // Firm / harsh braking when brake trigger/key is pressed
+        const harshBrake = Math.min(1, brakeRevInput * 1.45);
+        coastSpeed = Math.max(0, coastSpeed - harshBrake * 5.5);
+        if (coastSpeed > 1) {
+          motorBack = true;
+          activeSpeed = displaySpeed = Math.max(15, Math.round(Math.min(activeGearCap, coastSpeed)));
+          statusLabel = 'HARD BRAKE';
+          gaugeColor = '#ef4444';
+        } else if (currentGear === 'R') {
+          motorBack = true;
+          activeSpeed = displaySpeed = Math.max(15, Math.round(activeGearCap * harshBrake));
+          statusLabel = 'REVERSE';
+          gaugeColor = '#f59e0b';
+        } else {
+          motorFwd = false;
+          motorBack = false;
+          displaySpeed = 0;
+          statusLabel = 'STOPPED';
+          gaugeColor = '#ef4444';
+        }
+        lastLiveForwardSpeed = 0;
       } else if (currentGear === 'R') {
         if (gasInput > 0.08) {
           motorBack = true;
-          activeSpeed = displaySpeed = Math.max(10, Math.round(activeGearCap * gasInput));
-          statusLabel = 'REVERSE'; gaugeColor = '#f59e0b';
+          coastSpeed = Math.max(10, Math.round(activeGearCap * gasInput));
+          activeSpeed = displaySpeed = coastSpeed;
+          statusLabel = 'REVERSE';
+          gaugeColor = '#f59e0b';
+        } else {
+          coastSpeed = Math.max(0, coastSpeed - 0.65);
+          displaySpeed = Math.round(coastSpeed);
+          statusLabel = displaySpeed > 0 ? 'COAST REV' : 'R · IDLE';
         }
         lastLiveForwardSpeed = 0;
       } else if (currentGear === 'D') {
         if (gasInput > 0.08) {
           motorFwd = true;
           const manualSpeed = Math.max(10, Math.round(activeGearCap * gasInput));
-          activeSpeed = displaySpeed = cruiseActive ? Math.min(activeGearCap, Math.max(manualSpeed, cruiseSpeed)) : manualSpeed;
+          const targetSpd = cruiseActive ? Math.min(activeGearCap, Math.max(manualSpeed, cruiseSpeed)) : manualSpeed;
+          coastSpeed += (targetSpd - coastSpeed) * 0.14;
+          activeSpeed = displaySpeed = Math.round(coastSpeed);
           statusLabel = cruiseActive ? 'CRUISE' : `M${manualGearIndex + 1}`;
           gaugeColor = cruiseActive ? '#38bdf8' : gaugeColor;
-          lastLiveForwardSpeed = manualSpeed;
+          lastLiveForwardSpeed = displaySpeed;
         } else if (cruiseActive) {
-          motorFwd = true; activeSpeed = displaySpeed = Math.min(activeGearCap, cruiseSpeed);
-          statusLabel = 'CRUISE'; gaugeColor = '#38bdf8';
-        } else { lastLiveForwardSpeed = 0; }
+          motorFwd = true;
+          const targetCruise = Math.min(activeGearCap, cruiseSpeed);
+          coastSpeed += (targetCruise - coastSpeed) * 0.14;
+          activeSpeed = displaySpeed = Math.round(coastSpeed);
+          statusLabel = 'CRUISE';
+          gaugeColor = '#38bdf8';
+        } else {
+          // Lift-off: do NOT brake immediately—coast smoothly with gentle natural drag
+          coastSpeed = Math.max(0, coastSpeed - 0.55);
+          displaySpeed = Math.round(coastSpeed);
+          motorFwd = displaySpeed > 2;
+          activeSpeed = displaySpeed > 2 ? Math.max(10, Math.min(activeGearCap, displaySpeed)) : activeGearCap;
+          statusLabel = displaySpeed > 0 ? `M${manualGearIndex + 1} · COASTING` : `M${manualGearIndex + 1} · IDLE`;
+          lastLiveForwardSpeed = displaySpeed;
+        }
       }
 
       const effectiveThrottle = cruiseActive && gasInput < 0.1 ? (cruiseSpeed / 100) : gasInput;
@@ -762,18 +800,15 @@
         const span = Math.max(1, activeGearCap - gearFloor);
         const progressInGear = Math.max(0, Math.min(1, (displaySpeed - gearFloor) / span));
         targetRpm = displaySpeed > 0
-          ? 1750 + progressInGear * 5350 + (effectiveThrottle > 0.7 && progressInGear > 0.92 ? 300 : 0)
-          : 850 + effectiveThrottle * 900;
+          ? 1650 + progressInGear * 5250 + (effectiveThrottle > 0.7 && progressInGear > 0.92 ? 250 : 0)
+          : 850 + effectiveThrottle * 700;
 
         const nowMs = performance.now();
-        if (!manualShift && nowMs - lastAutoShiftMs > 360) {
-          // Upshift when RPM gets too high near redline
+        if (!manualShift && nowMs - lastAutoShiftMs > 420) {
           if (displaySpeed > 12 && progressInGear >= 0.92 && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
             lastAutoShiftMs = nowMs;
             shiftGear(1, true);
-          }
-          // Downshift when RPM drops too low for current gear (e.g. M3 -> M2)
-          else if (manualGearIndex > 0 && currentRpm < 1950 && displaySpeed < gearFloor + span * 0.35) {
+          } else if (manualGearIndex > 0 && currentRpm < 1900 && displaySpeed < gearFloor + span * 0.35) {
             lastAutoShiftMs = nowMs;
             shiftGear(-1, true);
           }
@@ -782,8 +817,6 @@
         if (effectiveThrottle > 0.75 && progressInGear >= 0.94 && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
           atRedline = true;
           statusLabel = `M${manualGearIndex + 1} · REDLINE`;
-        } else {
-          statusLabel = `M${manualGearIndex + 1} · ${manualShift ? 'MAN' : 'AUTO'}`;
         }
       }
 
@@ -795,7 +828,8 @@
         redlineBounceTimer = 0;
       }
 
-      currentRpm += (targetRpm - currentRpm) * 0.28;
+      // Slower, smoother RPM ramp
+      currentRpm += (targetRpm - currentRpm) * 0.085;
       prevThrottle = effectiveThrottle;
 
       updateGauge(displaySpeed, currentRpm, statusLabel, gaugeColor, atRedline);
