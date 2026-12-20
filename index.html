@@ -269,7 +269,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      Slow RPM ramp + smooth lift-off coasting + firm braking active.
+      QCAR VBT battery notifications + EV sweep + smooth coasting + firm braking ready.
     </div>
   </div>
 
@@ -363,6 +363,7 @@
   <script>
     const SERVICE_UUID = '0000fff0-0000-1000-8000-00805f9b34fb';
     const CHAR_UUID = 'd44bc439-abfd-45a2-b575-925416129600';
+    const BATTERY_CHAR_UUID = 'd44bc439-abfd-45a2-b575-925416129601';
     const AES_KEY = Uint8Array.of(0x34,0x52,0x2a,0x5b,0x7a,0x6e,0x49,0x2c,0x08,0x09,0x0a,0x9d,0x8d,0x2a,0x23,0xf8);
     const aesEcb = new aesjs.ModeOfOperation.ecb(AES_KEY);
 
@@ -727,7 +728,6 @@
         statusLabel = parkingBrake ? 'PARK BRAKE REV' : (currentGear === 'N' ? 'NEUTRAL REV' : 'PARK');
         gaugeColor = '#e32219';
       } else if (brakeRevInput > 0.08) {
-        // Firm / harsh braking when brake trigger/key is pressed
         const harshBrake = Math.min(1, brakeRevInput * 1.45);
         coastSpeed = Math.max(0, coastSpeed - harshBrake * 5.5);
         if (coastSpeed > 1) {
@@ -779,7 +779,6 @@
           statusLabel = 'CRUISE';
           gaugeColor = '#38bdf8';
         } else {
-          // Lift-off: do NOT brake immediately—coast smoothly with gentle natural drag
           coastSpeed = Math.max(0, coastSpeed - 0.55);
           displaySpeed = Math.round(coastSpeed);
           motorFwd = displaySpeed > 2;
@@ -828,7 +827,6 @@
         redlineBounceTimer = 0;
       }
 
-      // Slower, smoother RPM ramp
       currentRpm += (targetRpm - currentRpm) * 0.085;
       prevThrottle = effectiveThrottle;
 
@@ -843,6 +841,19 @@
       const packet = buildPacket(fwd, back, left, right, lightsOn, activeSpeed);
       try { await writeChar.writeValueWithoutResponse(packet); } catch (e) { try { await writeChar.writeValue(packet); } catch (_) {} }
     }, 30);
+
+    function handleDecryptedBatteryPacket(cipherBytes) {
+      if (!cipherBytes || cipherBytes.length < 16) return;
+      const plain = aesEcb.decrypt(cipherBytes);
+      if (plain[1] === 0x56 && plain[2] === 0x42 && plain[3] === 0x54) {
+        const pct = plain[4];
+        if (pct >= 0 && pct <= 100) {
+          bleBatteryPct = pct;
+          bleBatteryEl.textContent = `${bleBatteryPct}%`;
+          logEvent(`QCAR Battery: ${bleBatteryPct}%`);
+        }
+      }
+    }
 
     document.getElementById('connectBtn').onclick = async () => {
       if (!navigator.bluetooth) {
@@ -867,13 +878,30 @@
         const server = await device.gatt.connect();
         const service = await server.getPrimaryService(SERVICE_UUID);
         writeChar = await service.getCharacteristic(CHAR_UUID);
+
+        bleBatteryEl.textContent = 'WAIT...';
         try {
-          const batSvc = await server.getPrimaryService('battery_service');
-          const batChar = await batSvc.getCharacteristic('battery_level');
-          const v = await batChar.readValue();
-          bleBatteryPct = v.getUint8(0);
-          bleBatteryEl.textContent = `${bleBatteryPct}%`;
-        } catch (_) { bleBatteryEl.textContent = 'N/A'; }
+          const chars = await service.getCharacteristics();
+          for (const ch of chars) {
+            if (ch.uuid === BATTERY_CHAR_UUID || ch.properties.notify || ch.properties.indicate) {
+              try {
+                await ch.startNotifications();
+                ch.addEventListener('characteristicvaluechanged', (ev) => {
+                  const bytes = new Uint8Array(ev.target.value.buffer);
+                  handleDecryptedBatteryPacket(bytes);
+                });
+                if (ch.properties.read) {
+                  const val = await ch.readValue();
+                  handleDecryptedBatteryPacket(new Uint8Array(val.buffer));
+                }
+              } catch (_) {}
+            }
+          }
+          if (bleBatteryPct === null) bleBatteryEl.textContent = '--% (VBT)';
+        } catch (_) {
+          bleBatteryEl.textContent = 'N/A';
+        }
+
         statusEl.textContent = `Connected to ${device.name || 'QCAR'}`;
         lightsBtn.disabled = false;
         logEvent(`Connected to ${device.name || 'QCAR'}`);
