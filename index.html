@@ -206,7 +206,7 @@
 
     <div class="meta-bar">
       <span class="pill">BLE Battery: <strong id="bleBattery">--%</strong></span>
-      <span class="pill">Sound: <strong id="soundModeLabel">Quiet EV Hum</strong></span>
+      <span class="pill">Sound: <strong id="soundModeLabel">M4 Inline-6</strong></span>
       <span class="pill" id="gearCapPill">Cap: AUTO (80%)</span>
     </div>
 
@@ -222,14 +222,11 @@
             </linearGradient>
           </defs>
 
-          <!-- Outer tach dial & redline arc -->
           <path d="M 22 108 A 88 88 0 0 1 198 108" fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round" />
           <path d="M 22 108 A 88 88 0 0 1 198 108" fill="none" stroke="url(#tachGrad)" stroke-width="4" stroke-linecap="round" opacity="0.85" />
 
-          <!-- Tick marks for 1..7 (x1000 RPM) -->
           <g id="tachTicks"></g>
 
-          <!-- Sweeping tach needle pivoted at (110, 108) -->
           <g id="tachNeedle" transform="rotate(-82 110 108)">
             <polygon points="107.5,112 112.5,112 110.8,32 109.2,32" fill="#ff3b30" />
             <circle cx="110" cy="108" r="8" fill="#1e293b" stroke="#f8fafc" stroke-width="2.5" />
@@ -291,7 +288,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      Tachometer needle active (850–7,400 RPM) with EV sweep, coasting, firm braking & VBT battery.
+      M4 Inline-6 procedural synth active (firing pulse + rasp + turbo spool + shift cut/burbles).
     </div>
   </div>
 
@@ -338,10 +335,11 @@
       </div>
 
       <div class="modal-section">
-        <h3>EV Redline Sweep & Horn</h3>
+        <h3>Engine Sound & Horn</h3>
         <div class="field-row">
           <label for="soundProfileSelect">Sound Style</label>
           <select id="soundProfileSelect">
+            <option value="m4">M4 Inline-6 (Synth)</option>
             <option value="ev">Quiet EV Hum (Redline Sweep)</option>
             <option value="soft">Soft Low Rumble</option>
             <option value="custom">Single Audio File</option>
@@ -399,12 +397,12 @@
     let parkingBrake = false, cruiseActive = false, cruiseSpeed = 0;
     let lastLiveForwardSpeed = 0, driveSeconds = 0, currentRpm = MIN_RPM, prevThrottle = 0;
     let coastSpeed = 0;
-    let redlineBounceTimer = 0, lastRedlineBleep = 0, lastAutoShiftMs = 0;
+    let redlineBounceTimer = 0, lastRedlineBleep = 0, lastAutoShiftMs = 0, lastBurbleMs = 0;
 
     let prevCross = false, prevCircle = false, prevSquare = false, prevTriangle = false;
     let prevL1 = false, prevR1 = false, prevL3 = false, prevR3 = false, prevDpadUp = false, prevOptions = false;
 
-    let soundProfile = 'ev', hornTone = 'dual', stickDeadzone = 0.25, customAudioUrl = null;
+    let soundProfile = 'm4', hornTone = 'dual', stickDeadzone = 0.25, customAudioUrl = null;
     const customAudio = new Audio();
     customAudio.loop = true;
 
@@ -438,7 +436,6 @@
     const tripTimeEl = document.getElementById('tripTime');
     const telemetryLogEl = document.getElementById('telemetryLog');
 
-    // Build real tachometer ticks for 1..7 (x1000 RPM) from -88deg to +88deg around (110, 108)
     (function buildTachTicks() {
       const cx = 110, cy = 108, rOuter = 82, rInner = 73, rText = 60;
       const svgNS = 'http://www.w3.org/2000/svg';
@@ -479,43 +476,118 @@
       telemetryLogEl.textContent = `[${time}] ${msg}`;
     }
 
-    let audioCtx = null, soundEnabled = false, oscLow = null, oscSub = null, lowpass = null, masterGain = null;
+    // Multi-layer Web Audio Engine: supports M4 Inline-6 Synth, EV Hum, and Soft Low Rumble
+    let audioCtx = null, soundEnabled = false;
+    let oscLow = null, oscSub = null, oscRasp = null, turboOsc = null;
+    let raspShaper = null, lowpass = null, raspBand = null;
+    let turboGain = null, raspGain = null, masterGain = null;
+
+    function makeDistortionCurve(amount) {
+      const k = amount, n = 44100, curve = new Float32Array(n);
+      for (let i = 0; i < n; ++i) {
+        const x = (i * 2) / n - 1;
+        curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+      }
+      return curve;
+    }
 
     function initAudio() {
       if (audioCtx) return;
       const AC = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AC();
 
-      oscLow = audioCtx.createOscillator();
-      oscSub = audioCtx.createOscillator();
-      lowpass = audioCtx.createBiquadFilter();
-      masterGain = audioCtx.createGain();
+      oscLow = audioCtx.createOscillator();   // Firing order fundamental
+      oscSub = audioCtx.createOscillator();   // Crank/sub body
+      oscRasp = audioCtx.createOscillator();  // Inline-6 harmonic rasp
+      turboOsc = audioCtx.createOscillator(); // Twin-turbo spool whine
 
-      oscLow.type = 'sine';
-      oscSub.type = 'sine';
+      raspShaper = audioCtx.createWaveShaper();
+      raspShaper.curve = makeDistortionCurve(28);
+      raspShaper.oversample = '2x';
+
+      lowpass = audioCtx.createBiquadFilter();
       lowpass.type = 'lowpass';
-      lowpass.frequency.value = 900;
-      lowpass.Q.value = 0.7;
+      lowpass.frequency.value = 600;
+      lowpass.Q.value = 1.1;
+
+      raspBand = audioCtx.createBiquadFilter();
+      raspBand.type = 'bandpass';
+      raspBand.frequency.value = 780;
+      raspBand.Q.value = 1.8;
+
+      raspGain = audioCtx.createGain();
+      raspGain.gain.value = 0.0;
+
+      turboGain = audioCtx.createGain();
+      turboGain.gain.value = 0.0;
+
+      masterGain = audioCtx.createGain();
       masterGain.gain.value = 0.0;
+
+      oscLow.type = 'sawtooth';
+      oscSub.type = 'triangle';
+      oscRasp.type = 'sawtooth';
+      turboOsc.type = 'sine';
 
       oscLow.connect(lowpass);
       oscSub.connect(lowpass);
       lowpass.connect(masterGain);
+
+      oscRasp.connect(raspShaper);
+      raspShaper.connect(raspBand);
+      raspBand.connect(raspGain);
+      raspGain.connect(masterGain);
+
+      turboOsc.connect(turboGain);
+      turboGain.connect(masterGain);
+
       masterGain.connect(audioCtx.destination);
 
       oscLow.start();
       oscSub.start();
+      oscRasp.start();
+      turboOsc.start();
     }
 
-    function triggerShiftPitchDrop() {
-      if (!soundEnabled || !audioCtx || !oscLow || !oscSub) return;
+    function triggerShiftCutAndPop(isUpshift) {
+      if (!soundEnabled || !audioCtx || !masterGain) return;
       const now = audioCtx.currentTime;
-      oscLow.frequency.cancelScheduledValues(now);
-      oscSub.frequency.cancelScheduledValues(now);
-      oscLow.frequency.setValueAtTime(115, now);
-      oscSub.frequency.setValueAtTime(230, now);
-      oscLow.frequency.exponentialRampToValueAtTime(85, now + 0.09);
-      oscSub.frequency.exponentialRampToValueAtTime(170, now + 0.09);
+      if (soundProfile === 'm4') {
+        // Quick ignition-cut dip + bark on upshift
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(0.015, now);
+        masterGain.gain.linearRampToValueAtTime(0.11, now + 0.065);
+        if (isUpshift) playExhaustPop(now + 0.025, 0.085);
+      } else if (soundProfile === 'ev') {
+        oscLow.frequency.cancelScheduledValues(now);
+        oscSub.frequency.cancelScheduledValues(now);
+        oscLow.frequency.setValueAtTime(115, now);
+        oscSub.frequency.setValueAtTime(230, now);
+        oscLow.frequency.exponentialRampToValueAtTime(85, now + 0.09);
+        oscSub.frequency.exponentialRampToValueAtTime(170, now + 0.09);
+      }
+    }
+
+    function playExhaustPop(startTime, vol = 0.07) {
+      if (!soundEnabled || !audioCtx) return;
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.055);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 380 + Math.random() * 240;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(vol, startTime);
+      g.gain.exponentialRampToValueAtTime(0.001, startTime + 0.055);
+      noise.connect(filter);
+      filter.connect(g);
+      g.connect(audioCtx.destination);
+      noise.start(startTime);
     }
 
     function playHorn() {
@@ -542,9 +614,15 @@
     function playRedlineLimiterSound() {
       if (!soundEnabled || !audioCtx) return;
       const nowMs = performance.now();
-      if (nowMs - lastRedlineBleep < 140) return;
+      if (nowMs - lastRedlineBleep < 115) return;
       lastRedlineBleep = nowMs;
       const now = audioCtx.currentTime;
+      if (soundProfile === 'm4') {
+        playExhaustPop(now, 0.06);
+        masterGain.gain.setValueAtTime(0.02, now);
+        masterGain.gain.linearRampToValueAtTime(0.095, now + 0.05);
+        return;
+      }
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
@@ -582,6 +660,37 @@
       if (!audioCtx || !oscLow) return;
       const now = audioCtx.currentTime;
       const ratio = Math.max(0, Math.min(1, (rpm - MIN_RPM) / (MAX_RPM - MIN_RPM)));
+
+      if (soundProfile === 'm4') {
+        // Inline-6 firing frequency: 3 combustion events per revolution -> RPM / 20 Hz
+        const i6Hz = rpm / 20;
+        oscLow.type = 'sawtooth';
+        oscSub.type = 'triangle';
+        oscLow.frequency.setTargetAtTime(i6Hz, now, 0.025);
+        oscSub.frequency.setTargetAtTime(i6Hz * 0.5, now, 0.025);
+        oscRasp.frequency.setTargetAtTime(i6Hz * 1.5, now, 0.025);
+        turboOsc.frequency.setTargetAtTime(950 + ratio * 2400, now, 0.06);
+
+        lowpass.frequency.setTargetAtTime(260 + ratio * 980 + throttle * 420, now, 0.035);
+        raspBand.frequency.setTargetAtTime(520 + ratio * 1150, now, 0.04);
+
+        raspGain.gain.setTargetAtTime(0.08 + ratio * 0.28 + throttle * 0.14, now, 0.04);
+        turboGain.gain.setTargetAtTime(throttle > 0.2 ? (ratio * throttle * 0.035) : 0.0, now, 0.09);
+        masterGain.gain.setTargetAtTime(0.055 + throttle * 0.055 + ratio * 0.02, now, 0.04);
+
+        // Soft lift-off burbles when decelerating above 3,000 RPM
+        if (prevThrottle > 0.25 && throttle < 0.08 && rpm > 3000) {
+          const nowMs = performance.now();
+          if (nowMs - lastBurbleMs > 95) {
+            lastBurbleMs = nowMs;
+            playExhaustPop(now, 0.045 + ratio * 0.035);
+          }
+        }
+        return;
+      }
+
+      raspGain.gain.setTargetAtTime(0.0, now, 0.04);
+      turboGain.gain.setTargetAtTime(0.0, now, 0.04);
 
       if (soundProfile === 'soft') {
         const hz = 34 + ratio * 78;
@@ -635,7 +744,7 @@
         const prevIdx = manualGearIndex;
         manualGearIndex = Math.max(0, Math.min(MANUAL_GEAR_CAPS.length - 1, manualGearIndex + dir));
         if (manualGearIndex !== prevIdx) {
-          triggerShiftPitchDrop();
+          triggerShiftCutAndPop(dir > 0);
           currentRpm = dir > 0 ? 2250 : 3750;
           updateShiftUI();
           logEvent(`${isAuto ? 'Auto' : 'Manual'} shift -> M${manualGearIndex + 1}`);
@@ -891,10 +1000,9 @@
       }
 
       currentRpm += (targetRpm - currentRpm) * 0.085;
-      prevThrottle = effectiveThrottle;
-
       updateGauge(displaySpeed, currentRpm, statusLabel, gaugeColor, atRedline);
       updateEngineSound(currentRpm, effectiveThrottle);
+      prevThrottle = effectiveThrottle;
       return { fwd: motorFwd, back: motorBack, left, right, activeSpeed };
     }
 
