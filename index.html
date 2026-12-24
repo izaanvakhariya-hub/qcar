@@ -288,7 +288,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      Shift RPM catch set to ~4,000 RPM on upshifts with M4 Inline-6 synth & needle gauge.
+      Wider upper gear spacing & 900ms auto-shift pacing active with ~4,000 RPM shift catch.
     </div>
   </div>
 
@@ -387,7 +387,7 @@
     const AES_KEY = Uint8Array.of(0x34,0x52,0x2a,0x5b,0x7a,0x6e,0x49,0x2c,0x08,0x09,0x0a,0x9d,0x8d,0x2a,0x23,0xf8);
     const aesEcb = new aesjs.ModeOfOperation.ecb(AES_KEY);
 
-    const MANUAL_GEAR_CAPS = [0.22, 0.38, 0.55, 0.72, 0.88, 1.0];
+    const MANUAL_GEAR_CAPS = [0.18, 0.32, 0.50, 0.70, 0.86, 1.0];
     const GEARS = Array.of('P', 'R', 'N', 'D');
     const MIN_RPM = 850;
     const MAX_RPM = 7400;
@@ -741,7 +741,6 @@
         manualGearIndex = Math.max(0, Math.min(MANUAL_GEAR_CAPS.length - 1, manualGearIndex + dir));
         if (manualGearIndex !== prevIdx) {
           triggerShiftCutAndPop(dir > 0);
-          // Upshift lands around ~4,000 RPM; downshift catches around ~4,800 RPM
           currentRpm = dir > 0 ? 3950 + prevThrottle * 350 : 4800;
           updateShiftUI();
           logEvent(`${isAuto ? 'Auto' : 'Manual'} shift -> M${manualGearIndex + 1} (${Math.round(currentRpm)} RPM)`);
@@ -973,8 +972,8 @@
           : powerbandFloor;
 
         const nowMs = performance.now();
-        if (!manualShift && nowMs - lastAutoShiftMs > 420) {
-          if (displaySpeed > 12 && progressInGear >= 0.92 && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
+        if (!manualShift && nowMs - lastAutoShiftMs > 900) {
+          if (displaySpeed > 12 && progressInGear >= 0.96 && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
             lastAutoShiftMs = nowMs;
             shiftGear(1, true);
           } else if (manualGearIndex > 0 && currentRpm < 3100 && displaySpeed < gearFloor + span * 0.35) {
