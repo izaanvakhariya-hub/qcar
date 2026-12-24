@@ -288,7 +288,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      M4 Inline-6 procedural synth active (firing pulse + rasp + turbo spool + shift cut/burbles).
+      Shift RPM catch set to ~4,000 RPM on upshifts with M4 Inline-6 synth & needle gauge.
     </div>
   </div>
 
@@ -476,7 +476,6 @@
       telemetryLogEl.textContent = `[${time}] ${msg}`;
     }
 
-    // Multi-layer Web Audio Engine: supports M4 Inline-6 Synth, EV Hum, and Soft Low Rumble
     let audioCtx = null, soundEnabled = false;
     let oscLow = null, oscSub = null, oscRasp = null, turboOsc = null;
     let raspShaper = null, lowpass = null, raspBand = null;
@@ -496,10 +495,10 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AC();
 
-      oscLow = audioCtx.createOscillator();   // Firing order fundamental
-      oscSub = audioCtx.createOscillator();   // Crank/sub body
-      oscRasp = audioCtx.createOscillator();  // Inline-6 harmonic rasp
-      turboOsc = audioCtx.createOscillator(); // Twin-turbo spool whine
+      oscLow = audioCtx.createOscillator();
+      oscSub = audioCtx.createOscillator();
+      oscRasp = audioCtx.createOscillator();
+      turboOsc = audioCtx.createOscillator();
 
       raspShaper = audioCtx.createWaveShaper();
       raspShaper.curve = makeDistortionCurve(28);
@@ -553,7 +552,6 @@
       if (!soundEnabled || !audioCtx || !masterGain) return;
       const now = audioCtx.currentTime;
       if (soundProfile === 'm4') {
-        // Quick ignition-cut dip + bark on upshift
         masterGain.gain.cancelScheduledValues(now);
         masterGain.gain.setValueAtTime(0.015, now);
         masterGain.gain.linearRampToValueAtTime(0.11, now + 0.065);
@@ -561,10 +559,10 @@
       } else if (soundProfile === 'ev') {
         oscLow.frequency.cancelScheduledValues(now);
         oscSub.frequency.cancelScheduledValues(now);
-        oscLow.frequency.setValueAtTime(115, now);
-        oscSub.frequency.setValueAtTime(230, now);
-        oscLow.frequency.exponentialRampToValueAtTime(85, now + 0.09);
-        oscSub.frequency.exponentialRampToValueAtTime(170, now + 0.09);
+        oscLow.frequency.setValueAtTime(145, now);
+        oscSub.frequency.setValueAtTime(290, now);
+        oscLow.frequency.exponentialRampToValueAtTime(115, now + 0.09);
+        oscSub.frequency.exponentialRampToValueAtTime(230, now + 0.09);
       }
     }
 
@@ -662,7 +660,6 @@
       const ratio = Math.max(0, Math.min(1, (rpm - MIN_RPM) / (MAX_RPM - MIN_RPM)));
 
       if (soundProfile === 'm4') {
-        // Inline-6 firing frequency: 3 combustion events per revolution -> RPM / 20 Hz
         const i6Hz = rpm / 20;
         oscLow.type = 'sawtooth';
         oscSub.type = 'triangle';
@@ -678,7 +675,6 @@
         turboGain.gain.setTargetAtTime(throttle > 0.2 ? (ratio * throttle * 0.035) : 0.0, now, 0.09);
         masterGain.gain.setTargetAtTime(0.055 + throttle * 0.055 + ratio * 0.02, now, 0.04);
 
-        // Soft lift-off burbles when decelerating above 3,000 RPM
         if (prevThrottle > 0.25 && throttle < 0.08 && rpm > 3000) {
           const nowMs = performance.now();
           if (nowMs - lastBurbleMs > 95) {
@@ -745,9 +741,10 @@
         manualGearIndex = Math.max(0, Math.min(MANUAL_GEAR_CAPS.length - 1, manualGearIndex + dir));
         if (manualGearIndex !== prevIdx) {
           triggerShiftCutAndPop(dir > 0);
-          currentRpm = dir > 0 ? 2250 : 3750;
+          // Upshift lands around ~4,000 RPM; downshift catches around ~4,800 RPM
+          currentRpm = dir > 0 ? 3950 + prevThrottle * 350 : 4800;
           updateShiftUI();
-          logEvent(`${isAuto ? 'Auto' : 'Manual'} shift -> M${manualGearIndex + 1}`);
+          logEvent(`${isAuto ? 'Auto' : 'Manual'} shift -> M${manualGearIndex + 1} (${Math.round(currentRpm)} RPM)`);
         }
         return;
       }
@@ -970,16 +967,17 @@
         const gearFloor = manualGearIndex === 0 ? 0 : Math.round(maxSpeed * MANUAL_GEAR_CAPS[manualGearIndex - 1]);
         const span = Math.max(1, activeGearCap - gearFloor);
         const progressInGear = Math.max(0, Math.min(1, (displaySpeed - gearFloor) / span));
+        const powerbandFloor = displaySpeed > 0 ? (3200 + effectiveThrottle * 950) : (MIN_RPM + effectiveThrottle * 700);
         targetRpm = displaySpeed > 0
-          ? 1650 + progressInGear * 5250 + (effectiveThrottle > 0.7 && progressInGear > 0.92 ? 250 : 0)
-          : MIN_RPM + effectiveThrottle * 700;
+          ? powerbandFloor + progressInGear * (7150 - powerbandFloor) + (effectiveThrottle > 0.7 && progressInGear > 0.92 ? 250 : 0)
+          : powerbandFloor;
 
         const nowMs = performance.now();
         if (!manualShift && nowMs - lastAutoShiftMs > 420) {
           if (displaySpeed > 12 && progressInGear >= 0.92 && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
             lastAutoShiftMs = nowMs;
             shiftGear(1, true);
-          } else if (manualGearIndex > 0 && currentRpm < 1900 && displaySpeed < gearFloor + span * 0.35) {
+          } else if (manualGearIndex > 0 && currentRpm < 3100 && displaySpeed < gearFloor + span * 0.35) {
             lastAutoShiftMs = nowMs;
             shiftGear(-1, true);
           }
