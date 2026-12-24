@@ -288,7 +288,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      Bimmer S58 straight-six synth active with warm mid-range body, metallic bite, shift bark & overrun burbles.
+      Auto pacing tuned: wider gear spacing, 1.8s shift interval & smoother downshifts.
     </div>
   </div>
 
@@ -387,7 +387,8 @@
     const AES_KEY = Uint8Array.of(0x34,0x52,0x2a,0x5b,0x7a,0x6e,0x49,0x2c,0x08,0x09,0x0a,0x9d,0x8d,0x2a,0x23,0xf8);
     const aesEcb = new aesjs.ModeOfOperation.ecb(AES_KEY);
 
-    const MANUAL_GEAR_CAPS = [0.18, 0.32, 0.50, 0.70, 0.86, 1.0];
+    // Wider spacing between gears so Auto holds each gear noticeably longer
+    const MANUAL_GEAR_CAPS = [0.14, 0.28, 0.48, 0.70, 0.88, 1.0];
     const GEARS = Array.of('P', 'R', 'N', 'D');
     const MIN_RPM = 850;
     const MAX_RPM = 7400;
@@ -504,19 +505,16 @@
       raspShaper.curve = makeDistortionCurve(42);
       raspShaper.oversample = '2x';
 
-      // Warm exhaust muffler/mid-range body
       bodyFilter = audioCtx.createBiquadFilter();
       bodyFilter.type = 'lowshelf';
       bodyFilter.frequency.value = 165;
       bodyFilter.gain.value = 5.5;
 
-      // Metallic S58 straight-six edge band
       raspBand = audioCtx.createBiquadFilter();
       raspBand.type = 'bandpass';
       raspBand.frequency.value = 920;
       raspBand.Q.value = 2.2;
 
-      // Tames harsh top-end fizz
       airFilter = audioCtx.createBiquadFilter();
       airFilter.type = 'lowpass';
       airFilter.frequency.value = 2400;
@@ -557,17 +555,20 @@
       turboOsc.start();
     }
 
-    function triggerShiftCutAndPop(isUpshift) {
+    function triggerShiftCutAndPop(isUpshift, isAuto = false) {
       if (!soundEnabled || !audioCtx || !masterGain) return;
       const now = audioCtx.currentTime;
       if (soundProfile === 'm4') {
-        // Crisp M-DCT / ZF8 torque-cut dip + exhaust bark
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setValueAtTime(0.012, now);
-        masterGain.gain.linearRampToValueAtTime(0.125, now + 0.055);
         if (isUpshift) {
-          playExhaustPop(now + 0.02, 0.095);
-          playExhaustPop(now + 0.085, 0.055);
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(0.015, now);
+          masterGain.gain.linearRampToValueAtTime(0.11, now + 0.06);
+          playExhaustPop(now + 0.025, isAuto ? 0.055 : 0.085);
+        } else {
+          // Smooth rev-match blend on auto downshift instead of harsh popping
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(0.055, now);
+          masterGain.gain.linearRampToValueAtTime(0.09, now + 0.07);
         }
       } else if (soundProfile === 'ev') {
         oscLow.frequency.cancelScheduledValues(now);
@@ -674,7 +675,6 @@
       const ratio = Math.max(0, Math.min(1, (rpm - MIN_RPM) / (MAX_RPM - MIN_RPM)));
 
       if (soundProfile === 'm4') {
-        // Straight-6 firing frequency (3 firings/rev = RPM / 20 Hz) + organic micro-pulse
         const pulseMod = 1 + Math.sin(performance.now() * 0.032) * 0.006;
         const i6Hz = (rpm / 20) * pulseMod;
         oscLow.type = 'sawtooth';
@@ -694,12 +694,11 @@
         turboGain.gain.setTargetAtTime(throttle > 0.25 ? (ratio * throttle * 0.03) : 0.0, now, 0.08);
         masterGain.gain.setTargetAtTime(0.065 + throttle * 0.065 + ratio * 0.025, now, 0.035);
 
-        // Overrun burbles/pops when lifting off from high RPM
-        if (prevThrottle > 0.22 && throttle < 0.08 && rpm > 3200) {
+        if (prevThrottle > 0.25 && throttle < 0.05 && rpm > 4200) {
           const nowMs = performance.now();
-          if (nowMs - lastBurbleMs > 90) {
+          if (nowMs - lastBurbleMs > 170) {
             lastBurbleMs = nowMs;
-            playExhaustPop(now, 0.055 + ratio * 0.04);
+            playExhaustPop(now, 0.038 + ratio * 0.025);
           }
         }
         return;
@@ -761,8 +760,8 @@
         const prevIdx = manualGearIndex;
         manualGearIndex = Math.max(0, Math.min(MANUAL_GEAR_CAPS.length - 1, manualGearIndex + dir));
         if (manualGearIndex !== prevIdx) {
-          triggerShiftCutAndPop(dir > 0);
-          currentRpm = dir > 0 ? 3950 + prevThrottle * 350 : 4800;
+          triggerShiftCutAndPop(dir > 0, isAuto);
+          currentRpm = dir > 0 ? 3950 + prevThrottle * 350 : (isAuto ? 3850 : 4800);
           updateShiftUI();
           logEvent(`${isAuto ? 'Auto' : 'Manual'} shift -> M${manualGearIndex + 1} (${Math.round(currentRpm)} RPM)`);
         }
@@ -993,17 +992,17 @@
           : powerbandFloor;
 
         const nowMs = performance.now();
-        if (!manualShift && nowMs - lastAutoShiftMs > 900) {
-          if (displaySpeed > 12 && progressInGear >= 0.96 && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
+        if (!manualShift && nowMs - lastAutoShiftMs > 1800) {
+          if (displaySpeed > 14 && progressInGear >= 0.98 && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
             lastAutoShiftMs = nowMs;
             shiftGear(1, true);
-          } else if (manualGearIndex > 0 && currentRpm < 3100 && displaySpeed < gearFloor + span * 0.35) {
+          } else if (manualGearIndex > 0 && currentRpm < 2450 && displaySpeed < gearFloor + span * 0.18) {
             lastAutoShiftMs = nowMs;
             shiftGear(-1, true);
           }
         }
 
-        if (effectiveThrottle > 0.75 && progressInGear >= 0.94 && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
+        if (effectiveThrottle > 0.75 && progressInGear >= 0.95 && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
           atRedline = true;
           statusLabel = `M${manualGearIndex + 1} · REDLINE`;
         }
