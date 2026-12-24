@@ -288,7 +288,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      Auto pacing tuned: wider gear spacing, 1.8s shift interval & smoother downshifts.
+      Manual mode: full stop resets to M1, gear-ratio pull scales torque, and limiter bounces at redline.
     </div>
   </div>
 
@@ -387,8 +387,8 @@
     const AES_KEY = Uint8Array.of(0x34,0x52,0x2a,0x5b,0x7a,0x6e,0x49,0x2c,0x08,0x09,0x0a,0x9d,0x8d,0x2a,0x23,0xf8);
     const aesEcb = new aesjs.ModeOfOperation.ecb(AES_KEY);
 
-    // Wider spacing between gears so Auto holds each gear noticeably longer
     const MANUAL_GEAR_CAPS = [0.14, 0.28, 0.48, 0.70, 0.88, 1.0];
+    const MANUAL_TORQUE_MULT = [1.15, 0.95, 0.78, 0.62, 0.48, 0.36];
     const GEARS = Array.of('P', 'R', 'N', 'D');
     const MIN_RPM = 850;
     const MAX_RPM = 7400;
@@ -397,7 +397,7 @@
     let currentGear = 'D', manualShift = false, manualGearIndex = 0;
     let parkingBrake = false, cruiseActive = false, cruiseSpeed = 0;
     let lastLiveForwardSpeed = 0, driveSeconds = 0, currentRpm = MIN_RPM, prevThrottle = 0;
-    let coastSpeed = 0;
+    let coastSpeed = 0, wasStoppedInManual = true;
     let redlineBounceTimer = 0, lastRedlineBleep = 0, lastAutoShiftMs = 0, lastBurbleMs = 0;
 
     let prevCross = false, prevCircle = false, prevSquare = false, prevTriangle = false;
@@ -565,7 +565,6 @@
           masterGain.gain.linearRampToValueAtTime(0.11, now + 0.06);
           playExhaustPop(now + 0.025, isAuto ? 0.055 : 0.085);
         } else {
-          // Smooth rev-match blend on auto downshift instead of harsh popping
           masterGain.gain.cancelScheduledValues(now);
           masterGain.gain.setValueAtTime(0.055, now);
           masterGain.gain.linearRampToValueAtTime(0.09, now + 0.07);
@@ -761,7 +760,11 @@
         manualGearIndex = Math.max(0, Math.min(MANUAL_GEAR_CAPS.length - 1, manualGearIndex + dir));
         if (manualGearIndex !== prevIdx) {
           triggerShiftCutAndPop(dir > 0, isAuto);
-          currentRpm = dir > 0 ? 3950 + prevThrottle * 350 : (isAuto ? 3850 : 4800);
+          if (!isAuto && dir < 0 && coastSpeed > 18) {
+            currentRpm = 4800;
+          } else {
+            currentRpm = dir > 0 ? 3950 + prevThrottle * 350 : (isAuto ? 3850 : 3650);
+          }
           updateShiftUI();
           logEvent(`${isAuto ? 'Auto' : 'Manual'} shift -> M${manualGearIndex + 1} (${Math.round(currentRpm)} RPM)`);
         }
@@ -906,6 +909,7 @@
       if (brakeRevInput > 0.08 && cruiseActive) { cruiseActive = false; updateCruiseUI(); }
 
       const activeGearCap = getActiveGearCap();
+      const gearTorque = MANUAL_TORQUE_MULT[manualGearIndex] || 1.0;
       let motorFwd = false, motorBack = false, activeSpeed = activeGearCap, displaySpeed = 0;
       let statusLabel = `${currentGear} · IDLE`;
       let gaugeColor = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#38bdf8';
@@ -952,9 +956,11 @@
       } else if (currentGear === 'D') {
         if (gasInput > 0.08) {
           motorFwd = true;
-          const manualSpeed = Math.max(10, Math.round(activeGearCap * gasInput));
+          const gearPull = manualShift ? Math.min(1.0, gasInput * gearTorque) : gasInput;
+          const manualSpeed = Math.max(10, Math.round(activeGearCap * gearPull));
           const targetSpd = cruiseActive ? Math.min(activeGearCap, Math.max(manualSpeed, cruiseSpeed)) : manualSpeed;
-          coastSpeed += (targetSpd - coastSpeed) * 0.14;
+          const accelRate = manualShift ? (0.06 + gearTorque * 0.09) : 0.14;
+          coastSpeed += (targetSpd - coastSpeed) * accelRate;
           activeSpeed = displaySpeed = Math.round(coastSpeed);
           statusLabel = cruiseActive ? 'CRUISE' : `M${manualGearIndex + 1}`;
           gaugeColor = cruiseActive ? '#38bdf8' : gaugeColor;
@@ -973,6 +979,20 @@
           activeSpeed = displaySpeed > 2 ? Math.max(10, Math.min(activeGearCap, displaySpeed)) : activeGearCap;
           statusLabel = displaySpeed > 0 ? `M${manualGearIndex + 1} · COAST` : `M${manualGearIndex + 1} · IDLE`;
           lastLiveForwardSpeed = displaySpeed;
+        }
+      }
+
+      // Realistic manual stop-to-1st behavior: coming to a full stop resets manual gear to M1
+      if (manualShift && currentGear === 'D') {
+        if (displaySpeed === 0) {
+          if (!wasStoppedInManual && manualGearIndex > 0) {
+            manualGearIndex = 0;
+            updateShiftUI();
+            logEvent('Full stop -> reset to M1');
+          }
+          wasStoppedInManual = true;
+        } else if (displaySpeed > 4) {
+          wasStoppedInManual = false;
         }
       }
 
@@ -1002,9 +1022,14 @@
           }
         }
 
-        if (effectiveThrottle > 0.75 && progressInGear >= 0.95 && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
-          atRedline = true;
-          statusLabel = `M${manualGearIndex + 1} · REDLINE`;
+        if (effectiveThrottle > 0.75 && progressInGear >= 0.95) {
+          if (!manualShift && manualGearIndex < MANUAL_GEAR_CAPS.length - 1) {
+            atRedline = true;
+            statusLabel = `M${manualGearIndex + 1} · REDLINE`;
+          } else if (manualShift) {
+            atRedline = true;
+            statusLabel = `M${manualGearIndex + 1} · LIMITER`;
+          }
         }
       }
 
