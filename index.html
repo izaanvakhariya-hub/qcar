@@ -207,65 +207,69 @@
     .meta-bar { display: flex; justify-content: center; gap: 0.45rem; flex-wrap: wrap; font-size: 0.78rem; margin-bottom: 0.55rem; }
     .pill { background: var(--box-bg); border: 1px solid var(--card-border); padding: 0.25rem 0.6rem; border-radius: 999px; }
 
-    .telltales-bar {
+    .dash-box {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.25)),
+        radial-gradient(circle at 50% 35%, rgba(255,255,255,0.05), transparent 72%),
+        var(--box-bg);
+      border: 2px solid var(--cluster-ring);
+      border-radius: 20px;
+      padding: 0.75rem 0.85rem;
+      margin: 0.65rem auto;
+      max-width: 450px;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.45);
+    }
+
+    .cluster-telltales-strip {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 0.32rem;
-      margin: 0.45rem auto 0.6rem;
+      gap: 0.28rem;
+      padding: 0.32rem 0.45rem;
+      margin-bottom: 0.5rem;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.48);
+      border: 1px solid rgba(148, 163, 184, 0.14);
     }
 
-    .telltale {
+    .sym-icon {
+      width: 24px;
+      height: 22px;
       display: inline-flex;
       align-items: center;
-      gap: 0.22rem;
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 0.2rem 0.5rem;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: rgba(15, 23, 42, 0.55);
+      justify-content: center;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
       color: #64748b;
-      opacity: 0.42;
-      transition: all 0.15s ease;
+      opacity: 0.25;
+      transition: all 0.14s ease;
     }
 
-    .telltale.on-warn {
-      color: #fef08a;
-      border-color: #eab308;
-      background: rgba(234, 179, 8, 0.18);
+    .sym-icon.on-warn {
       opacity: 1;
-      box-shadow: 0 0 10px rgba(234, 179, 8, 0.25);
+      border-color: rgba(234, 179, 8, 0.7);
+      background: rgba(234, 179, 8, 0.2);
+      box-shadow: 0 0 8px rgba(234, 179, 8, 0.3);
     }
 
-    .telltale.on-danger {
-      color: #fecaca;
-      border-color: #ef4444;
+    .sym-icon.on-danger {
+      opacity: 1;
+      border-color: rgba(239, 68, 68, 0.8);
       background: rgba(239, 68, 68, 0.24);
-      opacity: 1;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
-      animation: blinkWarn 0.7s infinite alternate;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+      animation: blinkSym 0.65s infinite alternate;
     }
 
-    .telltale.on-info {
-      color: #bae6fd;
-      border-color: var(--accent);
+    .sym-icon.on-info {
+      opacity: 1;
+      border-color: rgba(56, 189, 248, 0.65);
       background: rgba(56, 189, 248, 0.18);
-      opacity: 1;
     }
 
-    @keyframes blinkWarn {
+    @keyframes blinkSym {
       from { opacity: 1; }
       to { opacity: 0.55; }
-    }
-
-    .dash-box {
-      background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.04), transparent 70%), var(--box-bg);
-      border: 1px solid var(--cluster-ring);
-      border-radius: 16px;
-      padding: 0.8rem;
-      margin: 0.65rem auto;
-      max-width: 440px;
     }
 
     .cluster-stage {
@@ -275,38 +279,38 @@
       gap: 0.4rem;
     }
 
-    .gauge-wrap { position: relative; width: 185px; height: 112px; margin: 0 auto; }
+    .gauge-wrap { position: relative; width: 175px; height: 108px; margin: 0 auto; }
     .gauge-wrap svg { width: 100%; height: 100%; overflow: visible; }
     .tach-label { font-size: 9px; font-weight: 800; fill: #94a3b8; text-anchor: middle; }
     .tach-label.red { fill: #ff4d4d; }
     .gauge-text { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
-    .gauge-num { font-size: 1.2rem; font-weight: 800; line-height: 1.05; color: var(--text-main); font-variant-numeric: tabular-nums; }
-    .gauge-rpm { font-size: 0.66rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    .gauge-num { font-size: 1.15rem; font-weight: 800; line-height: 1.05; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .gauge-rpm { font-size: 0.64rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
     .gauge-rpm.redline { color: var(--danger); }
 
     .m-bar-wrap {
       display: none;
       grid-column: 1 / -1;
-      background: rgba(2, 6, 23, 0.55);
+      background: rgba(2, 6, 23, 0.6);
       border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 12px;
-      padding: 0.55rem 0.7rem;
-      margin-bottom: 0.25rem;
+      padding: 0.5rem 0.65rem;
+      margin-bottom: 0.2rem;
     }
 
     .m-bar-top {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.3rem;
     }
 
     .m-bar-track {
-      height: 12px;
+      height: 11px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(148, 163, 184, 0.25);
       overflow: hidden;
     }
@@ -323,7 +327,7 @@
     body[data-layout="m-bar"] .cluster-stage { grid-template-columns: 1fr auto; }
 
     body[data-layout="center-tach"] .cluster-stage { grid-template-columns: 1fr; justify-items: center; }
-    body[data-layout="center-tach"] .gauge-wrap.tach-pod { width: 225px; height: 130px; }
+    body[data-layout="center-tach"] .gauge-wrap.tach-pod { width: 220px; height: 126px; }
     body[data-layout="center-tach"] .gauge-wrap.speed-pod { display: none; }
 
     .load-meter {
@@ -358,34 +362,68 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 112px;
+      min-width: 124px;
       padding: 0.45rem 0.65rem;
       border-radius: 12px;
-      background: rgba(2, 6, 23, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
     .cluster-badge {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 900;
       letter-spacing: 0.1em;
       color: var(--accent-2);
-      margin-bottom: 0.15rem;
+      margin-bottom: 0.12rem;
     }
 
     .cluster-badge::before { content: var(--cluster-badge); }
 
     .cluster-speed-big {
-      font-size: 1.65rem;
+      font-size: 1.55rem;
       font-weight: 900;
       line-height: 1;
       font-variant-numeric: tabular-nums;
     }
 
     .cluster-sub {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--text-muted);
-      margin-top: 0.25rem;
+      margin-top: 0.22rem;
+    }
+
+    .cluster-alert-screen {
+      margin-top: 0.35rem;
+      width: 100%;
+      padding: 0.24rem 0.4rem;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cluster-alert-screen.alert-warn {
+      color: #fde047;
+      border-color: #eab308;
+      background: rgba(113, 63, 18, 0.45);
+    }
+
+    .cluster-alert-screen.alert-danger {
+      color: #fca5a5;
+      border-color: #ef4444;
+      background: rgba(127, 29, 29, 0.52);
+    }
+
+    .cluster-alert-screen.alert-info {
+      color: #bae6fd;
+      border-color: var(--accent);
+      background: rgba(12, 74, 110, 0.42);
     }
 
     .widget-hidden { display: none !important; }
@@ -426,7 +464,7 @@
       .dash-box { max-width: 100%; padding: 0.55rem 0.75rem; margin: 0.35rem auto; border-radius: 22px; }
       .gauge-wrap { width: 155px; height: 96px; }
       .gauge-num { font-size: 1rem; }
-      .cluster-center { min-width: 110px; }
+      .cluster-center { min-width: 115px; }
       .load-meter { max-width: 100%; margin-top: 0.3rem; }
       .controls-dock { flex-direction: row; justify-content: space-around; align-items: center; gap: 0.6rem; margin-top: 0.35rem; }
       .speed-box { max-width: 250px; margin: 0; padding: 0.5rem 0.65rem; }
@@ -466,20 +504,20 @@
       <span id="pillCap" class="pill">Cap: <strong id="gearCapPill">AUTO (80%)</strong></span>
     </div>
 
-    <div class="telltales-bar" aria-label="Dashboard warning lights">
-      <span id="ttBattery" class="telltale">🪫 LOW BAT</span>
-      <span id="ttBrake" class="telltale">🅿️ PARK BRK</span>
-      <span id="ttHardBrake" class="telltale">🛑 BRAKE</span>
-      <span id="ttReverse" class="telltale">↩️ REV</span>
-      <span id="ttBoost" class="telltale">🟡 BOOST</span>
-      <span id="ttSteer" class="telltale">🧭 STEER</span>
-      <span id="ttShift" class="telltale">⚙️ SHIFT</span>
-      <span id="ttLights" class="telltale on-info">💡 LIGHTS</span>
-      <span id="ttCruise" class="telltale">⏱️ CRUISE</span>
-      <span id="ttRedline" class="telltale">🔥 REDLINE</span>
-    </div>
-
     <div class="dash-box">
+      <div class="cluster-telltales-strip" aria-label="Cluster symbol indicators">
+        <span id="ttBattery" class="sym-icon">🪫</span>
+        <span id="ttBrake" class="sym-icon">🅿️</span>
+        <span id="ttHardBrake" class="sym-icon">🛑</span>
+        <span id="ttReverse" class="sym-icon">↩️</span>
+        <span id="ttBoost" class="sym-icon">🟡</span>
+        <span id="ttSteer" class="sym-icon">🧭</span>
+        <span id="ttShift" class="sym-icon">⚙️</span>
+        <span id="ttLights" class="sym-icon on-info">💡</span>
+        <span id="ttCruise" class="sym-icon">⏱️</span>
+        <span id="ttRedline" class="sym-icon">🔥</span>
+      </div>
+
       <div class="cluster-stage">
         <div class="m-bar-wrap">
           <div class="m-bar-top">
@@ -523,6 +561,7 @@
           <div class="cluster-badge"></div>
           <div id="clusterSpeedBig" class="cluster-speed-big">0%</div>
           <div id="clusterGearReadout" class="cluster-sub">D · M1 · AUTO</div>
+          <div id="clusterAlertScreen" class="cluster-alert-screen">💡 ON</div>
         </div>
 
         <div class="gauge-wrap speed-pod">
@@ -603,7 +642,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      Expanded telltale lights (REV, BOOST, STEER, BRAKE, SHIFT) active.
+      Theme-specific symbol sets & center screen sync active.
     </div>
   </div>
 
@@ -801,6 +840,32 @@
       mazda: 'center-tach', tesla: 'center-tach', rivian: 'center-tach', cyber: 'center-tach'
     };
 
+    const THEME_SIGNS = {
+      g80:     { battery: '🪫', parkBrake: '🅿️', hardBrake: '🛑', reverse: '↩️', boost: '🟡', steer: '🧭', shift: '⚙️', lights: '💡', cruise: '⏱️', redline: '🔥' },
+      audi:    { battery: '🔋', parkBrake: '🅿️', hardBrake: '🛑', reverse: '🔄', boost: '🌀', steer: '🎯', shift: '🕹️', lights: '🔆', cruise: '⏲️', redline: '🔺' },
+      benz:    { battery: '🪫', parkBrake: '🅿️', hardBrake: '⛔', reverse: '↩️', boost: '⚡', steer: '🧭', shift: '🎛️', lights: '💡', cruise: '⏱️', redline: '💥' },
+      gt3:     { battery: '🔋', parkBrake: '🅿️', hardBrake: '🛑', reverse: '⏪', boost: '🏁', steer: '📐', shift: '🎚️', lights: '🔦', cruise: '⏳', redline: '🚨' },
+      vw:      { battery: '🪫', parkBrake: '🅿️', hardBrake: '🛑', reverse: '↩️', boost: '🌪️', steer: '🧭', shift: '⚙️', lights: '💡', cruise: '⏱️', redline: '🔴' },
+      ferrari: { battery: '🔋', parkBrake: '🅿️', hardBrake: '🛑', reverse: '↩️', boost: '🐎', steer: '🎯', shift: '⚡', lights: '🔆', cruise: '⏱️', redline: '🔥' },
+      lambo:   { battery: '🪫', parkBrake: '🅿️', hardBrake: '⛔', reverse: '🔄', boost: '🐂', steer: '🧭', shift: '⚙️', lights: '💡', cruise: '⏲️', redline: '🌋' },
+      aston:   { battery: '🔋', parkBrake: '🅿️', hardBrake: '🛑', reverse: '↩️', boost: '🇬🇧', steer: '🧭', shift: '🕹️', lights: '🔦', cruise: '⏳', redline: '🔥' },
+      mclaren: { battery: '🪫', parkBrake: '🅿️', hardBrake: '🛑', reverse: '⏪', boost: '🧡', steer: '🎯', shift: '⚡', lights: '💡', cruise: '⏱️', redline: '🚨' },
+      jaguar:  { battery: '🔋', parkBrake: '🅿️', hardBrake: '⛔', reverse: '↩️', boost: '🐆', steer: '🧭', shift: '⚙️', lights: '🔆', cruise: '⏲️', redline: '🔴' },
+      nissan:  { battery: '🪫', parkBrake: '🅿️', hardBrake: '🛑', reverse: '🔄', boost: '🌀', steer: '🎯', shift: '🕹️', lights: '💡', cruise: '⏱️', redline: '🔥' },
+      toyota:  { battery: '🔋', parkBrake: '🅿️', hardBrake: '🛑', reverse: '↩️', boost: '🏁', steer: '🧭', shift: '⚙️', lights: '🔆', cruise: '⏱️', redline: '🚨' },
+      subaru:  { battery: '🪫', parkBrake: '🅿️', hardBrake: '⛔', reverse: '↩️', boost: '💨', steer: '🧭', shift: '🕹️', lights: '🔦', cruise: '⏲️', redline: '🔥' },
+      honda:   { battery: '🔋', parkBrake: '🅿️', hardBrake: '🛑', reverse: '↩️', boost: '🔺', steer: '🎯', shift: '⚙️', lights: '💡', cruise: '⏱️', redline: '🚨' },
+      mazda:   { battery: '🪫', parkBrake: '🅿️', hardBrake: '🛑', reverse: '🔄', boost: '🌀', steer: '🧭', shift: '🕹️', lights: '🔆', cruise: '⏳', redline: '🔥' },
+      hyundai: { battery: '🔋', parkBrake: '🅿️', hardBrake: '⛔', reverse: '↩️', boost: '⚡', steer: '🧭', shift: '⚙️', lights: '💡', cruise: '⏱️', redline: '🔴' },
+      ford:    { battery: '🪫', parkBrake: '🅿️', hardBrake: '🛑', reverse: '↩️', boost: '🐎', steer: '🎯', shift: '⚙️', lights: '🔆', cruise: '⏲️', redline: '🔥' },
+      chevy:   { battery: '🔋', parkBrake: '🅿️', hardBrake: '⛔', reverse: '🔄', boost: '🏁', steer: '🧭', shift: '🕹️', lights: '💡', cruise: '⏱️', redline: '🚨' },
+      dodge:   { battery: '🪫', parkBrake: '🅿️', hardBrake: '🛑', reverse: '↩️', boost: '👹', steer: '🎯', shift: '⚙️', lights: '🔦', cruise: '⏲️', redline: '💥' },
+      tesla:   { battery: '🔌', parkBrake: '🅿️', hardBrake: '🛑', reverse: '↩️', boost: '⚡', steer: '🧭', shift: '🔀', lights: '💡', cruise: '🤖', redline: '⚡' },
+      rivian:  { battery: '🔋', parkBrake: '🅿️', hardBrake: '⛔', reverse: '↩️', boost: '🏔️', steer: '🧭', shift: '⚙️', lights: '🔆', cruise: '⏱️', redline: '⚡' },
+      shell:   { battery: '🪫', parkBrake: '🅿️', hardBrake: '🛑', reverse: '↩️', boost: '⛽', steer: '🧭', shift: '⚙️', lights: '💡', cruise: '⏱️', redline: '🔥' },
+      cyber:   { battery: '🔌', parkBrake: '🅿️', hardBrake: '🛑', reverse: '↩️', boost: '💠', steer: '🧭', shift: '⚙️', lights: '🌐', cruise: '⏱️', redline: '⚡' }
+    };
+
     const SOUND_LABELS = {
       m4: 'Bimmer S58', i5: 'Audi I5', v8: 'V8 Rumble', flat6: 'Flat-6',
       v10: 'V10 / V12', boxer4: 'Boxer-4', i4t: 'Turbo-4', rotary: 'Rotary',
@@ -857,6 +922,7 @@
     const boostFill = document.getElementById('boostFill');
     const clusterSpeedBig = document.getElementById('clusterSpeedBig');
     const clusterGearReadout = document.getElementById('clusterGearReadout');
+    const clusterAlertScreen = document.getElementById('clusterAlertScreen');
     const gaugeNum = document.getElementById('gaugeNum');
     const gaugeRpm = document.getElementById('gaugeRpm');
     const cruiseBtn = document.getElementById('cruiseBtn');
@@ -873,6 +939,25 @@
     const ttLights = document.getElementById('ttLights');
     const ttCruise = document.getElementById('ttCruise');
     const ttRedline = document.getElementById('ttRedline');
+
+    function getThemeSigns() {
+      const theme = document.body.dataset.theme || 'g80';
+      return THEME_SIGNS[theme] || THEME_SIGNS.g80;
+    }
+
+    function applyThemeSignIcons() {
+      const s = getThemeSigns();
+      ttBattery.textContent = s.battery;
+      ttBrake.textContent = s.parkBrake;
+      ttHardBrake.textContent = s.hardBrake;
+      ttReverse.textContent = s.reverse;
+      ttBoost.textContent = s.boost;
+      ttSteer.textContent = s.steer;
+      ttShift.textContent = s.shift;
+      ttLights.textContent = s.lights;
+      ttCruise.textContent = s.cruise;
+      ttRedline.textContent = s.redline;
+    }
 
     (function buildClusterTicks() {
       const cx = 110, cy = 108, rOuter = 82, rInner = 73, rText = 60;
@@ -930,16 +1015,13 @@
     }
 
     function updateTelltales(atRedline, isBraking, isReverse, isBoosting, isSteering, isShifting) {
+      const s = getThemeSigns();
+      const lowBatDanger = bleBatteryPct !== null && bleBatteryPct <= 10;
+      const lowBatWarn = bleBatteryPct !== null && bleBatteryPct > 10 && bleBatteryPct <= 25;
+
       ttBattery.classList.remove('on-warn', 'on-danger');
-      if (bleBatteryPct !== null && bleBatteryPct <= 10) {
-        ttBattery.classList.add('on-danger');
-        ttBattery.textContent = `🪫 BAT ${bleBatteryPct}%`;
-      } else if (bleBatteryPct !== null && bleBatteryPct <= 25) {
-        ttBattery.classList.add('on-warn');
-        ttBattery.textContent = `🪫 LOW ${bleBatteryPct}%`;
-      } else {
-        ttBattery.textContent = '🪫 LOW BAT';
-      }
+      if (lowBatDanger) ttBattery.classList.add('on-danger');
+      else if (lowBatWarn) ttBattery.classList.add('on-warn');
 
       ttBrake.classList.toggle('on-danger', parkingBrake);
       ttHardBrake.classList.toggle('on-danger', isBraking);
@@ -950,6 +1032,44 @@
       ttLights.classList.toggle('on-info', lightsOn);
       ttCruise.classList.toggle('on-info', cruiseActive);
       ttRedline.classList.toggle('on-danger', atRedline);
+
+      clusterAlertScreen.className = 'cluster-alert-screen';
+      if (atRedline) {
+        clusterAlertScreen.classList.add('alert-danger');
+        clusterAlertScreen.textContent = s.redline;
+      } else if (lowBatDanger) {
+        clusterAlertScreen.classList.add('alert-danger');
+        clusterAlertScreen.textContent = `${s.battery} ${bleBatteryPct}%`;
+      } else if (isBraking) {
+        clusterAlertScreen.classList.add('alert-danger');
+        clusterAlertScreen.textContent = s.hardBrake;
+      } else if (parkingBrake) {
+        clusterAlertScreen.classList.add('alert-danger');
+        clusterAlertScreen.textContent = s.parkBrake;
+      } else if (isShifting) {
+        clusterAlertScreen.classList.add('alert-warn');
+        clusterAlertScreen.textContent = `${s.shift} M${manualGearIndex + 1}`;
+      } else if (isReverse) {
+        clusterAlertScreen.classList.add('alert-warn');
+        clusterAlertScreen.textContent = s.reverse;
+      } else if (lowBatWarn) {
+        clusterAlertScreen.classList.add('alert-warn');
+        clusterAlertScreen.textContent = `${s.battery} ${bleBatteryPct}%`;
+      } else if (isBoosting) {
+        clusterAlertScreen.classList.add('alert-info');
+        clusterAlertScreen.textContent = `${s.boost} ${Math.round(boostPressure * 100)}%`;
+      } else if (isSteering) {
+        clusterAlertScreen.classList.add('alert-info');
+        clusterAlertScreen.textContent = `${s.steer} ${smoothSteer < 0 ? '◀' : '▶'}`;
+      } else if (cruiseActive) {
+        clusterAlertScreen.classList.add('alert-info');
+        clusterAlertScreen.textContent = `${s.cruise} ${cruiseSpeed}%`;
+      } else if (lightsOn) {
+        clusterAlertScreen.classList.add('alert-info');
+        clusterAlertScreen.textContent = s.lights;
+      } else {
+        clusterAlertScreen.textContent = '—';
+      }
     }
 
     function logEvent(msg) {
@@ -1827,6 +1947,7 @@
     document.getElementById('themeSelect').onchange = e => {
       const theme = e.target.value;
       document.body.dataset.theme = theme;
+      applyThemeSignIcons();
       if (THEME_DEFAULT_SOUND[theme]) {
         setSoundProfile(THEME_DEFAULT_SOUND[theme]);
       }
@@ -1858,6 +1979,7 @@
       document.getElementById('deadzoneVal').textContent = stickDeadzone.toFixed(2);
     };
 
+    applyThemeSignIcons();
     updateShiftUI();
     updateTelltales(false, false, false, false, false, false);
   </script>
