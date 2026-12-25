@@ -211,22 +211,22 @@
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 0.35rem;
+      gap: 0.32rem;
       margin: 0.45rem auto 0.6rem;
     }
 
     .telltale {
       display: inline-flex;
       align-items: center;
-      gap: 0.25rem;
-      font-size: 0.72rem;
+      gap: 0.22rem;
+      font-size: 0.68rem;
       font-weight: 800;
-      padding: 0.22rem 0.55rem;
+      padding: 0.2rem 0.5rem;
       border-radius: 999px;
       border: 1px solid rgba(148, 163, 184, 0.2);
       background: rgba(15, 23, 42, 0.55);
       color: #64748b;
-      opacity: 0.45;
+      opacity: 0.42;
       transition: all 0.15s ease;
     }
 
@@ -265,31 +265,100 @@
       border-radius: 16px;
       padding: 0.8rem;
       margin: 0.65rem auto;
-      max-width: 420px;
+      max-width: 440px;
     }
 
     .cluster-stage {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
 
-    .gauge-wrap { position: relative; width: 230px; height: 132px; margin: 0 auto; }
+    .gauge-wrap { position: relative; width: 185px; height: 112px; margin: 0 auto; }
     .gauge-wrap svg { width: 100%; height: 100%; overflow: visible; }
     .tach-label { font-size: 9px; font-weight: 800; fill: #94a3b8; text-anchor: middle; }
     .tach-label.red { fill: #ff4d4d; }
     .gauge-text { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
-    .gauge-num { font-size: 1.35rem; font-weight: 800; line-height: 1.05; color: var(--text-main); font-variant-numeric: tabular-nums; }
-    .gauge-rpm { font-size: 0.72rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    .gauge-num { font-size: 1.2rem; font-weight: 800; line-height: 1.05; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .gauge-rpm { font-size: 0.66rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
     .gauge-rpm.redline { color: var(--danger); }
 
-    .cluster-center {
+    .m-bar-wrap {
       display: none;
+      grid-column: 1 / -1;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 0.55rem 0.7rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .m-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+    }
+
+    .m-bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+    }
+
+    .m-bar-fill {
+      height: 100%;
+      width: 12%;
+      background: linear-gradient(90deg, var(--accent) 0%, #f59e0b 72%, var(--accent-2) 100%);
+      transition: width 0.05s linear;
+    }
+
+    body[data-layout="m-bar"] .m-bar-wrap { display: block; }
+    body[data-layout="m-bar"] .gauge-wrap.tach-pod { display: none; }
+    body[data-layout="m-bar"] .cluster-stage { grid-template-columns: 1fr auto; }
+
+    body[data-layout="center-tach"] .cluster-stage { grid-template-columns: 1fr; justify-items: center; }
+    body[data-layout="center-tach"] .gauge-wrap.tach-pod { width: 225px; height: 130px; }
+    body[data-layout="center-tach"] .gauge-wrap.speed-pod { display: none; }
+
+    .load-meter {
+      width: 100%;
+      max-width: 360px;
+      margin: 0.55rem auto 0.15rem;
+      text-align: left;
+    }
+    .load-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+    .load-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+    .load-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.05s linear;
+    }
+
+    .cluster-center {
+      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 120px;
+      min-width: 112px;
       padding: 0.45rem 0.65rem;
       border-radius: 12px;
       background: rgba(2, 6, 23, 0.55);
@@ -307,17 +376,19 @@
     .cluster-badge::before { content: var(--cluster-badge); }
 
     .cluster-speed-big {
-      font-size: 1.7rem;
+      font-size: 1.65rem;
       font-weight: 900;
       line-height: 1;
       font-variant-numeric: tabular-nums;
     }
 
     .cluster-sub {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
       margin-top: 0.25rem;
     }
+
+    .widget-hidden { display: none !important; }
 
     .shifter-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
     .gear-btn { background: #2e3440; color: #cbd5e1; width: 42px; height: 38px; padding: 0; font-size: 0.98rem; margin: 0; }
@@ -352,28 +423,12 @@
       h1 { font-size: 1.02rem; margin-bottom: 0.35rem; }
       .status, .gp-status, .hint, .telemetry-log { font-size: 0.7rem; margin: 0.2rem 0; }
       .meta-bar { margin-bottom: 0.3rem; gap: 0.3rem; }
-      .dash-box {
-        max-width: 100%;
-        padding: 0.55rem 0.75rem;
-        margin: 0.35rem auto;
-        border-radius: 22px;
-      }
-      .cluster-stage {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        gap: 0.5rem;
-      }
-      .gauge-wrap { width: 175px; height: 102px; flex: 0 0 auto; }
-      .gauge-num { font-size: 1.05rem; }
-      .cluster-center { display: flex; min-width: 125px; }
-      .controls-dock {
-        flex-direction: row;
-        justify-content: space-around;
-        align-items: center;
-        gap: 0.6rem;
-        margin-top: 0.35rem;
-      }
+      .dash-box { max-width: 100%; padding: 0.55rem 0.75rem; margin: 0.35rem auto; border-radius: 22px; }
+      .gauge-wrap { width: 155px; height: 96px; }
+      .gauge-num { font-size: 1rem; }
+      .cluster-center { min-width: 110px; }
+      .load-meter { max-width: 100%; margin-top: 0.3rem; }
+      .controls-dock { flex-direction: row; justify-content: space-around; align-items: center; gap: 0.6rem; margin-top: 0.35rem; }
       .speed-box { max-width: 250px; margin: 0; padding: 0.5rem 0.65rem; }
       .grid { max-width: 165px; margin: 0; gap: 0.3rem; }
       .pad-btn { padding: 0.65rem; font-size: 0.85rem; }
@@ -386,9 +441,10 @@
     .modal-section { background: var(--box-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 0.75rem; margin-bottom: 0.75rem; }
     .modal-section h3 { margin: 0 0 0.5rem; font-size: 0.92rem; color: var(--accent); }
     .field-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin: 0.45rem 0; font-size: 0.84rem; }
+    .check-row { display: flex; justify-content: space-between; align-items: center; margin: 0.35rem 0; font-size: 0.84rem; }
   </style>
 </head>
-<body data-theme="g80">
+<body data-theme="g80" data-layout="m-bar">
   <div id="mainCard" class="card">
     <div class="m-stripes"></div>
     <h1 id="carTitle">🏎️ BMW G80 M3 Street QCAR</h1>
@@ -404,15 +460,20 @@
     <div id="status" class="status">Disconnected</div>
     <div id="gamepadStatus" class="gp-status">Gamepad: Press any PS5/controller button to wake up</div>
 
-    <div class="meta-bar">
-      <span class="pill">BLE Battery: <strong id="bleBattery">--%</strong></span>
-      <span class="pill">Sound: <strong id="soundModeLabel">Bimmer S58</strong></span>
-      <span class="pill" id="gearCapPill">Cap: AUTO (80%)</span>
+    <div id="metaPillsBar" class="meta-bar">
+      <span id="pillBattery" class="pill">BLE Battery: <strong id="bleBattery">--%</strong></span>
+      <span id="pillSound" class="pill">Sound: <strong id="soundModeLabel">Bimmer S58</strong></span>
+      <span id="pillCap" class="pill">Cap: <strong id="gearCapPill">AUTO (80%)</strong></span>
     </div>
 
     <div class="telltales-bar" aria-label="Dashboard warning lights">
       <span id="ttBattery" class="telltale">🪫 LOW BAT</span>
       <span id="ttBrake" class="telltale">🅿️ PARK BRK</span>
+      <span id="ttHardBrake" class="telltale">🛑 BRAKE</span>
+      <span id="ttReverse" class="telltale">↩️ REV</span>
+      <span id="ttBoost" class="telltale">🟡 BOOST</span>
+      <span id="ttSteer" class="telltale">🧭 STEER</span>
+      <span id="ttShift" class="telltale">⚙️ SHIFT</span>
       <span id="ttLights" class="telltale on-info">💡 LIGHTS</span>
       <span id="ttCruise" class="telltale">⏱️ CRUISE</span>
       <span id="ttRedline" class="telltale">🔥 REDLINE</span>
@@ -420,7 +481,17 @@
 
     <div class="dash-box">
       <div class="cluster-stage">
-        <div class="gauge-wrap">
+        <div class="m-bar-wrap">
+          <div class="m-bar-top">
+            <span id="mBarRpmText">850 RPM</span>
+            <span id="mBarShiftText">SHIFT AT 7,000 RPM</span>
+          </div>
+          <div class="m-bar-track">
+            <div id="mBarFill" class="m-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="gauge-wrap tach-pod">
           <svg viewBox="0 0 220 128">
             <defs>
               <linearGradient id="tachGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -448,13 +519,13 @@
           </div>
         </div>
 
-        <div class="cluster-center">
+        <div id="widgetCenterGear" class="cluster-center">
           <div class="cluster-badge"></div>
           <div id="clusterSpeedBig" class="cluster-speed-big">0%</div>
           <div id="clusterGearReadout" class="cluster-sub">D · M1 · AUTO</div>
         </div>
 
-        <div class="gauge-wrap">
+        <div class="gauge-wrap speed-pod">
           <svg viewBox="0 0 220 128">
             <path d="M 22 108 A 88 88 0 0 1 198 108" fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round" />
             <path d="M 22 108 A 88 88 0 0 1 198 108" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" opacity="0.85" />
@@ -468,6 +539,16 @@
             <div id="speedGaugeNum" class="gauge-num">0%</div>
             <div id="speedGaugeSub" class="gauge-rpm">OUTPUT · CAP 80%</div>
           </div>
+        </div>
+      </div>
+
+      <div id="widgetBoostBar" class="load-meter">
+        <div class="load-head">
+          <span>THROTTLE & BOOST LOAD</span>
+          <span id="boostReadout">0%</span>
+        </div>
+        <div class="load-track">
+          <div id="boostFill" class="load-fill"></div>
         </div>
       </div>
 
@@ -486,7 +567,7 @@
         <button type="button" id="gearUpBtn" class="mini-btn">Shift + (R1)</button>
       </div>
 
-      <div class="dash-meta">
+      <div id="widgetTripCruise" class="dash-meta">
         <span>Drive: <strong id="tripTime">00:00</strong></span>
         <button type="button" id="cruiseBtn" class="cruise-btn">Cruise: OFF (✕)</button>
       </div>
@@ -522,7 +603,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      Brand-matched cluster themes & custom engine sounds loaded.
+      Expanded telltale lights (REV, BOOST, STEER, BRAKE, SHIFT) active.
     </div>
   </div>
 
@@ -531,6 +612,38 @@
       <div class="modal-head">
         <h2 style="margin:0; font-size:1.05rem;">Menus & Customization</h2>
         <button type="button" id="closeMenuBtn" class="mini-btn">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <h3>Cluster Layout & Widgets</h3>
+        <div class="field-row">
+          <label for="layoutSelect">Cluster Layout</label>
+          <select id="layoutSelect">
+            <option value="m-bar">M Sport Horizontal Bar</option>
+            <option value="twin-pod">Twin-Pod Cockpit (RS / AMG)</option>
+            <option value="center-tach">Center Tach & EV Focus</option>
+          </select>
+        </div>
+        <div class="check-row">
+          <label for="toggleCenterWidget">Center Gear & Speed Module</label>
+          <input id="toggleCenterWidget" type="checkbox" checked />
+        </div>
+        <div class="check-row">
+          <label for="toggleBoostWidget">Throttle & Boost Load Bar</label>
+          <input id="toggleBoostWidget" type="checkbox" checked />
+        </div>
+        <div class="check-row">
+          <label for="toggleBatteryWidget">BLE Battery Pill</label>
+          <input id="toggleBatteryWidget" type="checkbox" checked />
+        </div>
+        <div class="check-row">
+          <label for="toggleCapWidget">Gear / Speed Cap Pill</label>
+          <input id="toggleCapWidget" type="checkbox" checked />
+        </div>
+        <div class="check-row">
+          <label for="toggleTripWidget">Drive Timer & Cruise Bar</label>
+          <input id="toggleTripWidget" type="checkbox" checked />
+        </div>
       </div>
 
       <div class="modal-section">
@@ -678,6 +791,16 @@
       tesla: 'ev', rivian: 'ev', shell: 'v8', cyber: 'ev'
     };
 
+    const THEME_DEFAULT_LAYOUT = {
+      g80: 'm-bar', toyota: 'm-bar', honda: 'm-bar',
+      audi: 'twin-pod', benz: 'twin-pod', vw: 'twin-pod', subaru: 'twin-pod',
+      nissan: 'twin-pod', hyundai: 'twin-pod', ford: 'twin-pod', chevy: 'twin-pod',
+      dodge: 'twin-pod', shell: 'twin-pod',
+      gt3: 'center-tach', ferrari: 'center-tach', lambo: 'center-tach',
+      aston: 'center-tach', mclaren: 'center-tach', jaguar: 'center-tach',
+      mazda: 'center-tach', tesla: 'center-tach', rivian: 'center-tach', cyber: 'center-tach'
+    };
+
     const SOUND_LABELS = {
       m4: 'Bimmer S58', i5: 'Audi I5', v8: 'V8 Rumble', flat6: 'Flat-6',
       v10: 'V10 / V12', boxer4: 'Boxer-4', i4t: 'Turbo-4', rotary: 'Rotary',
@@ -688,8 +811,9 @@
     let currentGear = 'D', manualShift = false, manualGearIndex = 0;
     let parkingBrake = false, cruiseActive = false, cruiseSpeed = 0;
     let lastLiveForwardSpeed = 0, driveSeconds = 0, currentRpm = MIN_RPM, prevThrottle = 0;
-    let coastSpeed = 0, wasStoppedInManual = true;
-    let redlineBounceTimer = 0, lastRedlineBleep = 0, lastAutoShiftMs = 0, lastBurbleMs = 0;
+    let smoothGas = 0, smoothBrake = 0, smoothSteer = 0, boostPressure = 0;
+    let coastSpeed = 0, wasStoppedInManual = true, shiftFlashUntil = 0;
+    let redlineBounceTimer = 0, lastRedlineBleep = 0, lastAutoShiftMs = 0, lastBurbleMs = 0, lastFlutterMs = 0;
 
     let prevCross = false, prevCircle = false, prevSquare = false, prevTriangle = false;
     let prevL1 = false, prevR1 = false, prevL3 = false, prevR3 = false, prevDpadUp = false, prevOptions = false;
@@ -724,8 +848,13 @@
     const tachNeedleEl = document.getElementById('tachNeedle');
     const speedTicksEl = document.getElementById('speedTicks');
     const speedNeedleEl = document.getElementById('speedNeedle');
+    const mBarRpmText = document.getElementById('mBarRpmText');
+    const mBarShiftText = document.getElementById('mBarShiftText');
+    const mBarFill = document.getElementById('mBarFill');
     const speedGaugeNum = document.getElementById('speedGaugeNum');
     const speedGaugeSub = document.getElementById('speedGaugeSub');
+    const boostReadout = document.getElementById('boostReadout');
+    const boostFill = document.getElementById('boostFill');
     const clusterSpeedBig = document.getElementById('clusterSpeedBig');
     const clusterGearReadout = document.getElementById('clusterGearReadout');
     const gaugeNum = document.getElementById('gaugeNum');
@@ -736,6 +865,11 @@
 
     const ttBattery = document.getElementById('ttBattery');
     const ttBrake = document.getElementById('ttBrake');
+    const ttHardBrake = document.getElementById('ttHardBrake');
+    const ttReverse = document.getElementById('ttReverse');
+    const ttBoost = document.getElementById('ttBoost');
+    const ttSteer = document.getElementById('ttSteer');
+    const ttShift = document.getElementById('ttShift');
     const ttLights = document.getElementById('ttLights');
     const ttCruise = document.getElementById('ttCruise');
     const ttRedline = document.getElementById('ttRedline');
@@ -789,7 +923,13 @@
       }
     })();
 
-    function updateTelltales(atRedline) {
+    function setClusterLayout(layout) {
+      document.body.dataset.layout = layout;
+      const sel = document.getElementById('layoutSelect');
+      if (sel) sel.value = layout;
+    }
+
+    function updateTelltales(atRedline, isBraking, isReverse, isBoosting, isSteering, isShifting) {
       ttBattery.classList.remove('on-warn', 'on-danger');
       if (bleBatteryPct !== null && bleBatteryPct <= 10) {
         ttBattery.classList.add('on-danger');
@@ -802,6 +942,11 @@
       }
 
       ttBrake.classList.toggle('on-danger', parkingBrake);
+      ttHardBrake.classList.toggle('on-danger', isBraking);
+      ttReverse.classList.toggle('on-warn', isReverse);
+      ttBoost.classList.toggle('on-info', isBoosting);
+      ttSteer.classList.toggle('on-info', isSteering);
+      ttShift.classList.toggle('on-warn', isShifting);
       ttLights.classList.toggle('on-info', lightsOn);
       ttCruise.classList.toggle('on-info', cruiseActive);
       ttRedline.classList.toggle('on-danger', atRedline);
@@ -813,9 +958,9 @@
     }
 
     let audioCtx = null, soundEnabled = false;
-    let oscLow = null, oscSub = null, oscRasp = null, turboOsc = null;
-    let raspShaper = null, bodyFilter = null, raspBand = null, airFilter = null;
-    let turboGain = null, raspGain = null, masterGain = null;
+    let oscLow = null, oscSub = null, oscRasp = null, turboOsc = null, exhaustNoise = null;
+    let raspShaper = null, bodyFilter = null, raspBand = null, exhaustBand = null, airFilter = null;
+    let turboGain = null, raspGain = null, exhaustGain = null, masterGain = null;
 
     function makeDistortionCurve(amount) {
       const k = amount, n = 44100, curve = new Float32Array(n);
@@ -836,27 +981,50 @@
       oscRasp = audioCtx.createOscillator();
       turboOsc = audioCtx.createOscillator();
 
+      const noiseLen = audioCtx.sampleRate * 2;
+      const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+      const nData = noiseBuf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < noiseLen; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + white * 0.099046;
+        b1 = 0.963 * b1 + white * 0.2965164;
+        b2 = 0.57 * b2 + white * 1.0526913;
+        nData[i] = (b0 + b1 + b2 + white * 0.1848) * 0.18;
+      }
+      exhaustNoise = audioCtx.createBufferSource();
+      exhaustNoise.buffer = noiseBuf;
+      exhaustNoise.loop = true;
+
       raspShaper = audioCtx.createWaveShaper();
-      raspShaper.curve = makeDistortionCurve(42);
+      raspShaper.curve = makeDistortionCurve(28);
       raspShaper.oversample = '2x';
 
       bodyFilter = audioCtx.createBiquadFilter();
       bodyFilter.type = 'lowshelf';
-      bodyFilter.frequency.value = 165;
-      bodyFilter.gain.value = 5.5;
+      bodyFilter.frequency.value = 155;
+      bodyFilter.gain.value = 5.0;
 
       raspBand = audioCtx.createBiquadFilter();
       raspBand.type = 'bandpass';
-      raspBand.frequency.value = 920;
-      raspBand.Q.value = 2.2;
+      raspBand.frequency.value = 880;
+      raspBand.Q.value = 1.6;
+
+      exhaustBand = audioCtx.createBiquadFilter();
+      exhaustBand.type = 'bandpass';
+      exhaustBand.frequency.value = 220;
+      exhaustBand.Q.value = 1.1;
 
       airFilter = audioCtx.createBiquadFilter();
       airFilter.type = 'lowpass';
-      airFilter.frequency.value = 2400;
-      airFilter.Q.value = 0.85;
+      airFilter.frequency.value = 2100;
+      airFilter.Q.value = 0.75;
 
       raspGain = audioCtx.createGain();
       raspGain.gain.value = 0.0;
+
+      exhaustGain = audioCtx.createGain();
+      exhaustGain.gain.value = 0.0;
 
       turboGain = audioCtx.createGain();
       turboGain.gain.value = 0.0;
@@ -864,8 +1032,8 @@
       masterGain = audioCtx.createGain();
       masterGain.gain.value = 0.0;
 
-      oscLow.type = 'sawtooth';
-      oscSub.type = 'triangle';
+      oscLow.type = 'triangle';
+      oscSub.type = 'sine';
       oscRasp.type = 'sawtooth';
       turboOsc.type = 'sine';
 
@@ -873,6 +1041,10 @@
       oscSub.connect(bodyFilter);
       bodyFilter.connect(airFilter);
       airFilter.connect(masterGain);
+
+      exhaustNoise.connect(exhaustBand);
+      exhaustBand.connect(exhaustGain);
+      exhaustGain.connect(airFilter);
 
       oscRasp.connect(raspShaper);
       raspShaper.connect(raspBand);
@@ -888,6 +1060,25 @@
       oscSub.start();
       oscRasp.start();
       turboOsc.start();
+      exhaustNoise.start();
+    }
+
+    function playTurboFlutter(now, strength = 0.04) {
+      if (!soundEnabled || !audioCtx) return;
+      [0, 0.055, 0.11].forEach((offset, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        const startF = (2450 - idx * 240) * (0.95 + Math.random() * 0.1);
+        osc.frequency.setValueAtTime(startF, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(startF * 0.72, now + offset + 0.045);
+        g.gain.setValueAtTime(strength * (1 - idx * 0.25), now + offset);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + offset + 0.048);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.05);
+      });
     }
 
     function triggerShiftCutAndPop(isUpshift, isAuto = false) {
@@ -906,6 +1097,9 @@
         masterGain.gain.cancelScheduledValues(now);
         masterGain.gain.setValueAtTime(0.015, now);
         masterGain.gain.linearRampToValueAtTime(0.11, now + 0.06);
+        if (boostPressure > 0.35 && (soundProfile === 'm4' || soundProfile === 'i5' || soundProfile === 'i4t' || soundProfile === 'boxer4')) {
+          playTurboFlutter(now + 0.015, 0.032);
+        }
         const popVol = soundProfile === 'v8' ? 0.1 : (isAuto ? 0.055 : 0.085);
         playExhaustPop(now + 0.025, popVol);
       } else {
@@ -1019,6 +1213,8 @@
 
       if (soundProfile === 'soft') {
         raspGain.gain.setTargetAtTime(0.0, now, 0.04);
+        exhaustGain.gain.setTargetAtTime(0.04 + throttle * 0.04, now, 0.05);
+        exhaustBand.frequency.setTargetAtTime(120 + ratio * 110, now, 0.05);
         turboGain.gain.setTargetAtTime(0.0, now, 0.04);
         bodyFilter.gain.setTargetAtTime(0, now, 0.04);
         const hz = 34 + ratio * 78;
@@ -1033,6 +1229,8 @@
 
       if (soundProfile === 'ev') {
         raspGain.gain.setTargetAtTime(0.0, now, 0.04);
+        exhaustGain.gain.setTargetAtTime(0.015 + (coastSpeed / 100) * 0.035, now, 0.06);
+        exhaustBand.frequency.setTargetAtTime(420 + (coastSpeed / 100) * 680, now, 0.06);
         turboGain.gain.setTargetAtTime(0.0, now, 0.04);
         bodyFilter.gain.setTargetAtTime(0, now, 0.04);
         oscLow.type = 'sine';
@@ -1045,36 +1243,36 @@
         return;
       }
 
-      let div = 20, subMult = 0.5, raspMult = 2.0, pulse = 0.006, pulseFreq = 0.032;
-      let bodyGain = 4.5, raspBase = 680, airBase = 1350, raspAmt = 0.11, turboAmt = 0.03;
+      let div = 20, subMult = 0.5, raspMult = 2.0, pulse = 0.012, pulseFreq = 0.032;
+      let bodyGain = 4.5, raspBase = 680, airBase = 1350, raspAmt = 0.09, exhaustAmt = 0.14, turboAmt = 0.025;
 
       if (soundProfile === 'v8') {
-        div = 26; subMult = 0.5; raspMult = 1.5; pulse = 0.024; pulseFreq = 0.022;
-        bodyGain = 8.0; raspBase = 480; airBase = 980; raspAmt = 0.18; turboAmt = 0.01;
+        div = 26; subMult = 0.5; raspMult = 1.5; pulse = 0.028; pulseFreq = 0.022;
+        bodyGain = 8.0; raspBase = 480; airBase = 980; raspAmt = 0.14; exhaustAmt = 0.22; turboAmt = 0.008;
       } else if (soundProfile === 'i5') {
-        div = 21; subMult = 0.6; raspMult = 2.5; pulse = 0.018; pulseFreq = 0.028;
-        bodyGain = 5.5; raspBase = 760; airBase = 1520; raspAmt = 0.16; turboAmt = 0.035;
+        div = 21; subMult = 0.6; raspMult = 2.5; pulse = 0.022; pulseFreq = 0.028;
+        bodyGain = 5.5; raspBase = 760; airBase = 1520; raspAmt = 0.13; exhaustAmt = 0.16; turboAmt = 0.03;
       } else if (soundProfile === 'flat6') {
-        div = 17; subMult = 0.5; raspMult = 3.0; pulse = 0.008; pulseFreq = 0.04;
-        bodyGain = 3.5; raspBase = 940; airBase = 1950; raspAmt = 0.22; turboAmt = 0.0;
+        div = 17; subMult = 0.5; raspMult = 3.0; pulse = 0.01; pulseFreq = 0.04;
+        bodyGain = 3.5; raspBase = 940; airBase = 1950; raspAmt = 0.18; exhaustAmt = 0.15; turboAmt = 0.0;
       } else if (soundProfile === 'v10') {
-        div = 14.5; subMult = 0.75; raspMult = 2.5; pulse = 0.005; pulseFreq = 0.048;
-        bodyGain = 2.5; raspBase = 1120; airBase = 2400; raspAmt = 0.26; turboAmt = 0.0;
+        div = 14.5; subMult = 0.75; raspMult = 2.5; pulse = 0.007; pulseFreq = 0.048;
+        bodyGain = 2.5; raspBase = 1120; airBase = 2400; raspAmt = 0.21; exhaustAmt = 0.16; turboAmt = 0.0;
       } else if (soundProfile === 'boxer4') {
-        div = 28; subMult = 0.5; raspMult = 1.33; pulse = 0.03; pulseFreq = 0.019;
-        bodyGain = 7.5; raspBase = 520; airBase = 1080; raspAmt = 0.17; turboAmt = 0.04;
+        div = 28; subMult = 0.5; raspMult = 1.33; pulse = 0.034; pulseFreq = 0.019;
+        bodyGain = 7.5; raspBase = 520; airBase = 1080; raspAmt = 0.14; exhaustAmt = 0.2; turboAmt = 0.035;
       } else if (soundProfile === 'i4t') {
-        div = 23; subMult = 0.5; raspMult = 2.0; pulse = 0.01; pulseFreq = 0.03;
-        bodyGain = 4.0; raspBase = 720; airBase = 1450; raspAmt = 0.12; turboAmt = 0.045;
+        div = 23; subMult = 0.5; raspMult = 2.0; pulse = 0.014; pulseFreq = 0.03;
+        bodyGain = 4.0; raspBase = 720; airBase = 1450; raspAmt = 0.1; exhaustAmt = 0.15; turboAmt = 0.04;
       } else if (soundProfile === 'rotary') {
-        div = 12; subMult = 1.5; raspMult = 2.0; pulse = 0.004; pulseFreq = 0.05;
-        bodyGain = 2.0; raspBase = 1250; airBase = 2600; raspAmt = 0.2; turboAmt = 0.035;
+        div = 12; subMult = 1.5; raspMult = 2.0; pulse = 0.006; pulseFreq = 0.05;
+        bodyGain = 2.0; raspBase = 1250; airBase = 2600; raspAmt = 0.16; exhaustAmt = 0.14; turboAmt = 0.03;
       }
 
       const pulseMod = 1 + Math.sin(tMs * pulseFreq) * pulse;
       const baseHz = (rpm / div) * pulseMod;
-      oscLow.type = 'sawtooth';
-      oscSub.type = 'triangle';
+      oscLow.type = 'triangle';
+      oscSub.type = 'sine';
       oscRasp.type = 'sawtooth';
 
       oscLow.frequency.setTargetAtTime(baseHz, now, 0.02);
@@ -1084,11 +1282,20 @@
 
       bodyFilter.gain.setTargetAtTime(bodyGain + (1 - ratio) * 2.5 + throttle * 2.0, now, 0.04);
       raspBand.frequency.setTargetAtTime(raspBase + ratio * 1250, now, 0.035);
+      exhaustBand.frequency.setTargetAtTime(Math.max(95, baseHz * 1.4), now, 0.035);
       airFilter.frequency.setTargetAtTime(airBase + ratio * 1750 + throttle * 550, now, 0.035);
 
-      raspGain.gain.setTargetAtTime(raspAmt + ratio * 0.3 + throttle * 0.15, now, 0.035);
-      turboGain.gain.setTargetAtTime(throttle > 0.25 ? (ratio * throttle * turboAmt) : 0.0, now, 0.08);
-      masterGain.gain.setTargetAtTime(0.065 + throttle * 0.065 + ratio * 0.025, now, 0.035);
+      raspGain.gain.setTargetAtTime(raspAmt * (0.35 + throttle * 0.65) + ratio * 0.24, now, 0.035);
+      exhaustGain.gain.setTargetAtTime(exhaustAmt * (0.45 + throttle * 0.55) + ratio * 0.14, now, 0.035);
+      turboGain.gain.setTargetAtTime(boostPressure > 0.15 ? (boostPressure * ratio * turboAmt) : 0.0, now, 0.08);
+      masterGain.gain.setTargetAtTime(0.062 + throttle * 0.065 + ratio * 0.025, now, 0.035);
+
+      if (prevThrottle > 0.3 && throttle < 0.06 && boostPressure > 0.35 && turboAmt > 0.015) {
+        if (tMs - lastFlutterMs > 320) {
+          lastFlutterMs = tMs;
+          playTurboFlutter(now, 0.028 * boostPressure);
+        }
+      }
 
       if (prevThrottle > 0.25 && throttle < 0.05 && rpm > 4200) {
         if (tMs - lastBurbleMs > 170) {
@@ -1132,6 +1339,7 @@
         const prevIdx = manualGearIndex;
         manualGearIndex = Math.max(0, Math.min(MANUAL_GEAR_CAPS.length - 1, manualGearIndex + dir));
         if (manualGearIndex !== prevIdx) {
+          shiftFlashUntil = performance.now() + 380;
           triggerShiftCutAndPop(dir > 0, isAuto);
           if (!isAuto && dir < 0 && coastSpeed > 18) {
             currentRpm = 4800;
@@ -1145,6 +1353,7 @@
       }
       const next = Math.max(0, Math.min(3, GEARS.indexOf(currentGear) + dir));
       setGear(GEARS.at(next));
+      shiftFlashUntil = performance.now() + 280;
       logEvent(`Gear: ${currentGear}`);
     }
 
@@ -1174,7 +1383,7 @@
     }
     cruiseBtn.onclick = toggleCruise;
 
-    function updateGauge(speedPct, rpm, statusText, _color, atRedline) {
+    function updateGauge(speedPct, rpm, statusText, _color, atRedline, isBraking, isReverse, isBoosting, isSteering, isShifting) {
       const roundedRpm = Math.max(MIN_RPM, Math.min(MAX_RPM, Math.round(rpm)));
       const rpmPct = ((roundedRpm - MIN_RPM) / (MAX_RPM - MIN_RPM)) * 100;
       const needleDeg = -88 + (rpmPct / 100) * 176;
@@ -1188,8 +1397,17 @@
       clusterSpeedBig.textContent = `${clampedSpeed}%`;
       gaugeRpm.textContent = `RPM · ${statusText} · ${clampedSpeed}%`;
       gaugeRpm.classList.toggle('redline', atRedline || roundedRpm >= 6800);
+
+      mBarRpmText.textContent = `${roundedRpm} RPM`;
+      mBarShiftText.textContent = atRedline ? 'REDLINE CUT' : `M${manualGearIndex + 1} · ${statusText}`;
+      mBarFill.style.width = `${Math.max(4, Math.min(100, rpmPct)).toFixed(1)}%`;
+
+      const loadPct = Math.round(Math.max(0, Math.min(100, boostPressure * 100)));
+      boostReadout.textContent = `${loadPct}%`;
+      boostFill.style.width = `${loadPct}%`;
+
       mainCard.classList.toggle('redline-flash', atRedline);
-      updateTelltales(atRedline);
+      updateTelltales(atRedline, isBraking, isReverse, isBoosting, isSteering, isShifting);
     }
 
     setInterval(() => {
@@ -1235,9 +1453,9 @@
     }
 
     function readInputs() {
-      let gasInput = keys.fwd ? 1.0 : 0.0;
-      let brakeRevInput = keys.back ? 1.0 : 0.0;
-      let left = keys.left, right = keys.right;
+      let rawGas = keys.fwd ? 1.0 : 0.0;
+      let rawBrake = keys.back ? 1.0 : 0.0;
+      let rawSteer = (keys.right ? 1.0 : 0.0) - (keys.left ? 1.0 : 0.0);
 
       const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : Array.of();
       refreshGamepadDropdown(pads);
@@ -1250,12 +1468,14 @@
 
         const ax0 = gp.axes.at(0) || 0, ax2 = gp.axes.at(2) || 0;
         const steerX = Math.abs(ax0) > Math.abs(ax2) ? ax0 : ax2;
-        if (steerX < -stickDeadzone) left = true;
-        if (steerX > stickDeadzone) right = true;
+        if (Math.abs(steerX) > stickDeadzone) {
+          const norm = (Math.abs(steerX) - stickDeadzone) / (1 - stickDeadzone);
+          rawSteer = Math.sign(steerX) * Math.min(1, norm);
+        }
 
         const r2 = gp.buttons.at(7)?.value || 0, l2 = gp.buttons.at(6)?.value || 0;
-        if (r2 > 0.08) gasInput = Math.max(gasInput, r2);
-        if (l2 > 0.08) brakeRevInput = Math.max(brakeRevInput, l2);
+        if (r2 > 0.06) rawGas = Math.max(rawGas, r2);
+        if (l2 > 0.06) rawBrake = Math.max(rawBrake, l2);
 
         const cP = Boolean(gp.buttons.at(0)?.pressed);
         const oP = Boolean(gp.buttons.at(1)?.pressed);
@@ -1284,6 +1504,15 @@
         prevOptions = optP;
       }
 
+      smoothGas += (rawGas - smoothGas) * (rawGas > smoothGas ? 0.24 : 0.14);
+      smoothBrake += (rawBrake - smoothBrake) * (rawBrake > smoothBrake ? 0.34 : 0.18);
+      smoothSteer += (rawSteer - smoothSteer) * 0.26;
+
+      const gasInput = smoothGas < 0.02 ? 0 : smoothGas;
+      const brakeRevInput = smoothBrake < 0.02 ? 0 : smoothBrake;
+      const left = smoothSteer < -0.18;
+      const right = smoothSteer > 0.18;
+
       if (brakeRevInput > 0.08 && cruiseActive) { cruiseActive = false; updateCruiseUI(); }
 
       const activeGearCap = getActiveGearCap();
@@ -1295,9 +1524,11 @@
 
       if (isLocked) {
         coastSpeed = 0;
+        boostPressure += (gasInput * 0.65 - boostPressure) * 0.16;
         statusLabel = parkingBrake ? 'PARK BRAKE' : (currentGear === 'N' ? 'NEUTRAL' : 'PARK');
         gaugeColor = '#e32219';
       } else if (brakeRevInput > 0.08) {
+        boostPressure += (0 - boostPressure) * 0.25;
         const harshBrake = Math.min(1, brakeRevInput * 1.45);
         coastSpeed = Math.max(0, coastSpeed - harshBrake * 5.5);
         if (coastSpeed > 1) {
@@ -1321,11 +1552,13 @@
       } else if (currentGear === 'R') {
         if (gasInput > 0.08) {
           motorBack = true;
+          boostPressure += (gasInput * 0.7 - boostPressure) * 0.14;
           coastSpeed = Math.max(10, Math.round(activeGearCap * gasInput));
           activeSpeed = displaySpeed = coastSpeed;
           statusLabel = 'REVERSE';
           gaugeColor = '#f59e0b';
         } else {
+          boostPressure += (0 - boostPressure) * 0.15;
           coastSpeed = Math.max(0, coastSpeed - 0.65);
           displaySpeed = Math.round(coastSpeed);
           statusLabel = displaySpeed > 0 ? 'COAST REV' : 'REV IDLE';
@@ -1334,6 +1567,7 @@
       } else if (currentGear === 'D') {
         if (gasInput > 0.08) {
           motorFwd = true;
+          boostPressure += (gasInput * (0.45 + 0.55 * (currentRpm / MAX_RPM)) - boostPressure) * 0.13;
           const gearPull = manualShift ? Math.min(1.0, gasInput * gearTorque) : gasInput;
           const manualSpeed = Math.max(10, Math.round(activeGearCap * gearPull));
           const targetSpd = cruiseActive ? Math.min(activeGearCap, Math.max(manualSpeed, cruiseSpeed)) : manualSpeed;
@@ -1344,6 +1578,7 @@
           gaugeColor = cruiseActive ? '#38bdf8' : gaugeColor;
           lastLiveForwardSpeed = displaySpeed;
         } else if (cruiseActive) {
+          boostPressure += (0.35 - boostPressure) * 0.12;
           motorFwd = true;
           const targetCruise = Math.min(activeGearCap, cruiseSpeed);
           coastSpeed += (targetCruise - coastSpeed) * 0.14;
@@ -1351,11 +1586,13 @@
           statusLabel = 'CRUISE';
           gaugeColor = '#38bdf8';
         } else {
-          coastSpeed = Math.max(0, coastSpeed - 0.55);
+          boostPressure += (0 - boostPressure) * 0.16;
+          const engineBrakeDrag = 0.42 + (5 - Math.min(5, manualGearIndex)) * 0.13;
+          coastSpeed = Math.max(0, coastSpeed - engineBrakeDrag);
           displaySpeed = Math.round(coastSpeed);
           motorFwd = displaySpeed > 2;
           activeSpeed = displaySpeed > 2 ? Math.max(10, Math.min(activeGearCap, displaySpeed)) : activeGearCap;
-          statusLabel = displaySpeed > 0 ? `M${manualGearIndex + 1} · COAST` : `M${manualGearIndex + 1} · IDLE`;
+          statusLabel = displaySpeed > 0 ? `M${manualGearIndex + 1} · ENG BRK` : `M${manualGearIndex + 1} · IDLE`;
           lastLiveForwardSpeed = displaySpeed;
         }
       }
@@ -1419,7 +1656,13 @@
       }
 
       currentRpm += (targetRpm - currentRpm) * 0.085;
-      updateGauge(displaySpeed, currentRpm, statusLabel, gaugeColor, atRedline);
+      const isBraking = brakeRevInput > 0.08;
+      const isReverse = currentGear === 'R' || motorBack;
+      const isBoosting = boostPressure > 0.35 && soundProfile !== 'ev' && soundProfile !== 'soft';
+      const isSteering = left || right;
+      const isShifting = performance.now() < shiftFlashUntil;
+
+      updateGauge(displaySpeed, currentRpm, statusLabel, gaugeColor, atRedline, isBraking, isReverse, isBoosting, isSteering, isShifting);
       updateEngineSound(currentRpm, effectiveThrottle);
       prevThrottle = effectiveThrottle;
       return { fwd: motorFwd, back: motorBack, left, right, activeSpeed };
@@ -1563,13 +1806,34 @@
     const menuModal = document.getElementById('menuModal');
     document.getElementById('openMenuBtn').onclick = () => { renderKeybindEditor(); menuModal.classList.add('open'); };
     document.getElementById('closeMenuBtn').onclick = () => { listeningAction = null; menuModal.classList.remove('open'); };
+    document.getElementById('layoutSelect').onchange = e => { setClusterLayout(e.target.value); };
+
+    document.getElementById('toggleCenterWidget').onchange = e => {
+      document.getElementById('widgetCenterGear').classList.toggle('widget-hidden', !e.target.checked);
+    };
+    document.getElementById('toggleBoostWidget').onchange = e => {
+      document.getElementById('widgetBoostBar').classList.toggle('widget-hidden', !e.target.checked);
+    };
+    document.getElementById('toggleBatteryWidget').onchange = e => {
+      document.getElementById('pillBattery').classList.toggle('widget-hidden', !e.target.checked);
+    };
+    document.getElementById('toggleCapWidget').onchange = e => {
+      document.getElementById('pillCap').classList.toggle('widget-hidden', !e.target.checked);
+    };
+    document.getElementById('toggleTripWidget').onchange = e => {
+      document.getElementById('widgetTripCruise').classList.toggle('widget-hidden', !e.target.checked);
+    };
+
     document.getElementById('themeSelect').onchange = e => {
       const theme = e.target.value;
       document.body.dataset.theme = theme;
       if (THEME_DEFAULT_SOUND[theme]) {
         setSoundProfile(THEME_DEFAULT_SOUND[theme]);
-        logEvent(`Theme: ${theme.toUpperCase()} · Sound -> ${SOUND_LABELS[THEME_DEFAULT_SOUND[theme]]}`);
       }
+      if (THEME_DEFAULT_LAYOUT[theme]) {
+        setClusterLayout(THEME_DEFAULT_LAYOUT[theme]);
+      }
+      logEvent(`Theme: ${theme.toUpperCase()} · Layout: ${THEME_DEFAULT_LAYOUT[theme] || 'm-bar'}`);
     };
     document.getElementById('carProfileSelect').onchange = e => { document.getElementById('carTitle').textContent = e.target.value; };
     document.getElementById('applyLabelBtn').onclick = () => {
@@ -1595,7 +1859,7 @@
     };
 
     updateShiftUI();
-    updateTelltales(false);
+    updateTelltales(false, false, false, false, false, false);
   </script>
 </body>
 </html>
