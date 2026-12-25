@@ -522,7 +522,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      All-brand cluster themes & vehicle labels loaded.
+      Brand-matched cluster themes & custom engine sounds loaded.
     </div>
   </div>
 
@@ -610,6 +610,13 @@
           <label for="soundProfileSelect">Sound Style</label>
           <select id="soundProfileSelect">
             <option value="m4">Bimmer S58 (Straight-6)</option>
+            <option value="i5">Audi RS (Inline-5 Warble)</option>
+            <option value="v8">AMG / Muscle (V8 Rumble)</option>
+            <option value="flat6">Porsche GT3 (Flat-6 Wail)</option>
+            <option value="v10">Ferrari / Lambo (V10/V12)</option>
+            <option value="boxer4">Subaru STI (Boxer-4)</option>
+            <option value="i4t">Turbo-4 (VW R / Type R / N)</option>
+            <option value="rotary">Mazda (Rotary Buzz)</option>
             <option value="ev">Quiet EV Hum (Redline Sweep)</option>
             <option value="soft">Soft Low Rumble</option>
             <option value="custom">Single Audio File</option>
@@ -662,6 +669,20 @@
     const GEARS = Array.of('P', 'R', 'N', 'D');
     const MIN_RPM = 850;
     const MAX_RPM = 7400;
+
+    const THEME_DEFAULT_SOUND = {
+      g80: 'm4', audi: 'i5', benz: 'v8', gt3: 'flat6', vw: 'i4t',
+      ferrari: 'v10', lambo: 'v10', aston: 'v8', mclaren: 'v10', jaguar: 'v8',
+      nissan: 'i4t', toyota: 'm4', subaru: 'boxer4', honda: 'i4t', mazda: 'rotary',
+      hyundai: 'i4t', ford: 'v8', chevy: 'v8', dodge: 'v8',
+      tesla: 'ev', rivian: 'ev', shell: 'v8', cyber: 'ev'
+    };
+
+    const SOUND_LABELS = {
+      m4: 'Bimmer S58', i5: 'Audi I5', v8: 'V8 Rumble', flat6: 'Flat-6',
+      v10: 'V10 / V12', boxer4: 'Boxer-4', i4t: 'Turbo-4', rotary: 'Rotary',
+      ev: 'EV Hum', soft: 'Soft Rumble', custom: 'Custom File'
+    };
 
     let writeChar = null, lightsOn = true, maxSpeed = 80, bleBatteryPct = null;
     let currentGear = 'D', manualShift = false, manualGearIndex = 0;
@@ -872,24 +893,25 @@
     function triggerShiftCutAndPop(isUpshift, isAuto = false) {
       if (!soundEnabled || !audioCtx || !masterGain) return;
       const now = audioCtx.currentTime;
-      if (soundProfile === 'm4') {
-        if (isUpshift) {
-          masterGain.gain.cancelScheduledValues(now);
-          masterGain.gain.setValueAtTime(0.015, now);
-          masterGain.gain.linearRampToValueAtTime(0.11, now + 0.06);
-          playExhaustPop(now + 0.025, isAuto ? 0.055 : 0.085);
-        } else {
-          masterGain.gain.cancelScheduledValues(now);
-          masterGain.gain.setValueAtTime(0.055, now);
-          masterGain.gain.linearRampToValueAtTime(0.09, now + 0.07);
-        }
-      } else if (soundProfile === 'ev') {
+      if (soundProfile === 'ev' || soundProfile === 'soft') {
         oscLow.frequency.cancelScheduledValues(now);
         oscSub.frequency.cancelScheduledValues(now);
         oscLow.frequency.setValueAtTime(145, now);
         oscSub.frequency.setValueAtTime(290, now);
         oscLow.frequency.exponentialRampToValueAtTime(115, now + 0.09);
         oscSub.frequency.exponentialRampToValueAtTime(230, now + 0.09);
+        return;
+      }
+      if (isUpshift) {
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(0.015, now);
+        masterGain.gain.linearRampToValueAtTime(0.11, now + 0.06);
+        const popVol = soundProfile === 'v8' ? 0.1 : (isAuto ? 0.055 : 0.085);
+        playExhaustPop(now + 0.025, popVol);
+      } else {
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(0.055, now);
+        masterGain.gain.linearRampToValueAtTime(0.09, now + 0.07);
       }
     }
 
@@ -905,7 +927,7 @@
       noise.buffer = buffer;
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.value = 520 + Math.random() * 320;
+      filter.frequency.value = soundProfile === 'v8' ? 380 + Math.random() * 240 : 520 + Math.random() * 320;
       filter.Q.value = 1.4;
       const g = audioCtx.createGain();
       g.gain.setValueAtTime(vol, startTime);
@@ -943,8 +965,8 @@
       if (nowMs - lastRedlineBleep < 110) return;
       lastRedlineBleep = nowMs;
       const now = audioCtx.currentTime;
-      if (soundProfile === 'm4') {
-        playExhaustPop(now, 0.075);
+      if (soundProfile !== 'ev' && soundProfile !== 'soft') {
+        playExhaustPop(now, soundProfile === 'v8' ? 0.09 : 0.075);
         masterGain.gain.setValueAtTime(0.015, now);
         masterGain.gain.linearRampToValueAtTime(0.11, now + 0.045);
         return;
@@ -973,6 +995,13 @@
     }
     soundBtn.onclick = toggleSound;
 
+    function setSoundProfile(profile) {
+      soundProfile = profile;
+      const sel = document.getElementById('soundProfileSelect');
+      if (sel) sel.value = profile;
+      soundModeLabel.textContent = SOUND_LABELS[profile] || profile;
+    }
+
     function updateEngineSound(rpm, throttle) {
       if (!soundEnabled) return;
       if (soundProfile === 'custom' && customAudioUrl) {
@@ -986,42 +1015,12 @@
       if (!audioCtx || !oscLow) return;
       const now = audioCtx.currentTime;
       const ratio = Math.max(0, Math.min(1, (rpm - MIN_RPM) / (MAX_RPM - MIN_RPM)));
-
-      if (soundProfile === 'm4') {
-        const pulseMod = 1 + Math.sin(performance.now() * 0.032) * 0.006;
-        const i6Hz = (rpm / 20) * pulseMod;
-        oscLow.type = 'sawtooth';
-        oscSub.type = 'triangle';
-        oscRasp.type = 'sawtooth';
-
-        oscLow.frequency.setTargetAtTime(i6Hz, now, 0.02);
-        oscSub.frequency.setTargetAtTime(i6Hz * 0.5, now, 0.02);
-        oscRasp.frequency.setTargetAtTime(i6Hz * 2.0, now, 0.02);
-        turboOsc.frequency.setTargetAtTime(1150 + ratio * 2350, now, 0.05);
-
-        bodyFilter.gain.setTargetAtTime(4.5 + (1 - ratio) * 3.0 + throttle * 2.0, now, 0.04);
-        raspBand.frequency.setTargetAtTime(680 + ratio * 1250, now, 0.035);
-        airFilter.frequency.setTargetAtTime(1350 + ratio * 1750 + throttle * 550, now, 0.035);
-
-        raspGain.gain.setTargetAtTime(0.11 + ratio * 0.32 + throttle * 0.16, now, 0.035);
-        turboGain.gain.setTargetAtTime(throttle > 0.25 ? (ratio * throttle * 0.03) : 0.0, now, 0.08);
-        masterGain.gain.setTargetAtTime(0.065 + throttle * 0.065 + ratio * 0.025, now, 0.035);
-
-        if (prevThrottle > 0.25 && throttle < 0.05 && rpm > 4200) {
-          const nowMs = performance.now();
-          if (nowMs - lastBurbleMs > 170) {
-            lastBurbleMs = nowMs;
-            playExhaustPop(now, 0.038 + ratio * 0.025);
-          }
-        }
-        return;
-      }
-
-      raspGain.gain.setTargetAtTime(0.0, now, 0.04);
-      turboGain.gain.setTargetAtTime(0.0, now, 0.04);
-      bodyFilter.gain.setTargetAtTime(0, now, 0.04);
+      const tMs = performance.now();
 
       if (soundProfile === 'soft') {
+        raspGain.gain.setTargetAtTime(0.0, now, 0.04);
+        turboGain.gain.setTargetAtTime(0.0, now, 0.04);
+        bodyFilter.gain.setTargetAtTime(0, now, 0.04);
         const hz = 34 + ratio * 78;
         oscLow.type = 'triangle';
         oscSub.type = 'sine';
@@ -1032,13 +1031,71 @@
         return;
       }
 
-      oscLow.type = 'sine';
+      if (soundProfile === 'ev') {
+        raspGain.gain.setTargetAtTime(0.0, now, 0.04);
+        turboGain.gain.setTargetAtTime(0.0, now, 0.04);
+        bodyFilter.gain.setTargetAtTime(0, now, 0.04);
+        oscLow.type = 'sine';
+        oscSub.type = 'triangle';
+        const baseEvHz = 95 + ratio * 465;
+        oscLow.frequency.setTargetAtTime(baseEvHz, now, 0.04);
+        oscSub.frequency.setTargetAtTime(baseEvHz * 1.5, now, 0.04);
+        airFilter.frequency.setTargetAtTime(720 + ratio * 1650, now, 0.04);
+        masterGain.gain.setTargetAtTime(0.055 + throttle * 0.065 + ratio * 0.025, now, 0.04);
+        return;
+      }
+
+      let div = 20, subMult = 0.5, raspMult = 2.0, pulse = 0.006, pulseFreq = 0.032;
+      let bodyGain = 4.5, raspBase = 680, airBase = 1350, raspAmt = 0.11, turboAmt = 0.03;
+
+      if (soundProfile === 'v8') {
+        div = 26; subMult = 0.5; raspMult = 1.5; pulse = 0.024; pulseFreq = 0.022;
+        bodyGain = 8.0; raspBase = 480; airBase = 980; raspAmt = 0.18; turboAmt = 0.01;
+      } else if (soundProfile === 'i5') {
+        div = 21; subMult = 0.6; raspMult = 2.5; pulse = 0.018; pulseFreq = 0.028;
+        bodyGain = 5.5; raspBase = 760; airBase = 1520; raspAmt = 0.16; turboAmt = 0.035;
+      } else if (soundProfile === 'flat6') {
+        div = 17; subMult = 0.5; raspMult = 3.0; pulse = 0.008; pulseFreq = 0.04;
+        bodyGain = 3.5; raspBase = 940; airBase = 1950; raspAmt = 0.22; turboAmt = 0.0;
+      } else if (soundProfile === 'v10') {
+        div = 14.5; subMult = 0.75; raspMult = 2.5; pulse = 0.005; pulseFreq = 0.048;
+        bodyGain = 2.5; raspBase = 1120; airBase = 2400; raspAmt = 0.26; turboAmt = 0.0;
+      } else if (soundProfile === 'boxer4') {
+        div = 28; subMult = 0.5; raspMult = 1.33; pulse = 0.03; pulseFreq = 0.019;
+        bodyGain = 7.5; raspBase = 520; airBase = 1080; raspAmt = 0.17; turboAmt = 0.04;
+      } else if (soundProfile === 'i4t') {
+        div = 23; subMult = 0.5; raspMult = 2.0; pulse = 0.01; pulseFreq = 0.03;
+        bodyGain = 4.0; raspBase = 720; airBase = 1450; raspAmt = 0.12; turboAmt = 0.045;
+      } else if (soundProfile === 'rotary') {
+        div = 12; subMult = 1.5; raspMult = 2.0; pulse = 0.004; pulseFreq = 0.05;
+        bodyGain = 2.0; raspBase = 1250; airBase = 2600; raspAmt = 0.2; turboAmt = 0.035;
+      }
+
+      const pulseMod = 1 + Math.sin(tMs * pulseFreq) * pulse;
+      const baseHz = (rpm / div) * pulseMod;
+      oscLow.type = 'sawtooth';
       oscSub.type = 'triangle';
-      const baseEvHz = 95 + ratio * 465;
-      oscLow.frequency.setTargetAtTime(baseEvHz, now, 0.04);
-      oscSub.frequency.setTargetAtTime(baseEvHz * 1.5, now, 0.04);
-      airFilter.frequency.setTargetAtTime(720 + ratio * 1650, now, 0.04);
-      masterGain.gain.setTargetAtTime(0.055 + throttle * 0.065 + ratio * 0.025, now, 0.04);
+      oscRasp.type = 'sawtooth';
+
+      oscLow.frequency.setTargetAtTime(baseHz, now, 0.02);
+      oscSub.frequency.setTargetAtTime(baseHz * subMult, now, 0.02);
+      oscRasp.frequency.setTargetAtTime(baseHz * raspMult, now, 0.02);
+      turboOsc.frequency.setTargetAtTime(1150 + ratio * 2350, now, 0.05);
+
+      bodyFilter.gain.setTargetAtTime(bodyGain + (1 - ratio) * 2.5 + throttle * 2.0, now, 0.04);
+      raspBand.frequency.setTargetAtTime(raspBase + ratio * 1250, now, 0.035);
+      airFilter.frequency.setTargetAtTime(airBase + ratio * 1750 + throttle * 550, now, 0.035);
+
+      raspGain.gain.setTargetAtTime(raspAmt + ratio * 0.3 + throttle * 0.15, now, 0.035);
+      turboGain.gain.setTargetAtTime(throttle > 0.25 ? (ratio * throttle * turboAmt) : 0.0, now, 0.08);
+      masterGain.gain.setTargetAtTime(0.065 + throttle * 0.065 + ratio * 0.025, now, 0.035);
+
+      if (prevThrottle > 0.25 && throttle < 0.05 && rpm > 4200) {
+        if (tMs - lastBurbleMs > 170) {
+          lastBurbleMs = tMs;
+          playExhaustPop(now, 0.04 + ratio * 0.028);
+        }
+      }
     }
 
     function getActiveGearCap() {
@@ -1506,15 +1563,21 @@
     const menuModal = document.getElementById('menuModal');
     document.getElementById('openMenuBtn').onclick = () => { renderKeybindEditor(); menuModal.classList.add('open'); };
     document.getElementById('closeMenuBtn').onclick = () => { listeningAction = null; menuModal.classList.remove('open'); };
-    document.getElementById('themeSelect').onchange = e => { document.body.dataset.theme = e.target.value; };
+    document.getElementById('themeSelect').onchange = e => {
+      const theme = e.target.value;
+      document.body.dataset.theme = theme;
+      if (THEME_DEFAULT_SOUND[theme]) {
+        setSoundProfile(THEME_DEFAULT_SOUND[theme]);
+        logEvent(`Theme: ${theme.toUpperCase()} · Sound -> ${SOUND_LABELS[THEME_DEFAULT_SOUND[theme]]}`);
+      }
+    };
     document.getElementById('carProfileSelect').onchange = e => { document.getElementById('carTitle').textContent = e.target.value; };
     document.getElementById('applyLabelBtn').onclick = () => {
       const val = document.getElementById('customLabelInput').value.trim();
       if (val) document.getElementById('carTitle').textContent = val;
     };
     document.getElementById('soundProfileSelect').onchange = e => {
-      soundProfile = e.target.value;
-      soundModeLabel.textContent = e.target.options[e.target.selectedIndex].text.split(' (')[0];
+      setSoundProfile(e.target.value);
     };
     document.getElementById('customAudioFile').onchange = e => {
       const f = e.target.files?.[0];
