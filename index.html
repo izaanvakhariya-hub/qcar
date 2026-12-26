@@ -242,26 +242,29 @@
     body[data-shape="exotic-center"] .dash-box { border-radius: 28px; }
     body[data-shape="ev-horizon"] .dash-box { border-radius: 22px; }
 
-    .cluster-telltales-strip {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 0.22rem;
-      padding: 0.24rem 0.5rem;
-      margin: 0 auto 0.4rem;
-      max-width: 340px;
-      border-radius: 999px;
-      background: rgba(2, 6, 23, 0.72);
+    /* Telltales rendered INSIDE the cluster center display rather than as an external line */
+    .cluster-telltales-inside {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      padding: 2px 3px;
+      margin-top: 0.22rem;
+      width: 100%;
+      border-radius: 7px;
+      background: rgba(2, 6, 23, 0.78);
       border: 1px solid rgba(148, 163, 184, 0.16);
     }
 
+    .cluster-telltales-inside.hidden-telltales {
+      display: none;
+    }
+
     .sym-icon {
-      width: 23px;
-      height: 19px;
+      height: 15px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 5px;
+      border-radius: 3px;
       border: 1px solid transparent;
       color: #64748b;
       opacity: 0.26;
@@ -269,8 +272,8 @@
     }
 
     .sym-icon svg {
-      width: 15px;
-      height: 13px;
+      width: 12px;
+      height: 11px;
       display: block;
     }
 
@@ -421,21 +424,22 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0.34rem 0.5rem;
+      padding: 0.28rem 0.42rem;
       border-radius: 12px;
-      background: rgba(2, 6, 23, 0.84);
+      background: rgba(2, 6, 23, 0.86);
       border: 1px solid rgba(148, 163, 184, 0.25);
       transition: border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.2s ease;
     }
 
     .bmw-center-bay {
       flex: 0 1 auto;
-      min-width: 92px;
-      max-width: 128px;
+      min-width: 102px;
+      max-width: 136px;
     }
 
     .cluster-center {
-      min-width: 112px;
+      min-width: 118px;
+      max-width: 146px;
     }
 
     body[data-center-style="accent"] .bmw-center-bay,
@@ -455,11 +459,11 @@
     }
 
     .center-main-val {
-      font-size: clamp(0.95rem, 3.2vw, 1.24rem);
+      font-size: clamp(0.92rem, 3.1vw, 1.2rem);
       font-weight: 900;
       color: #f8fafc;
       white-space: nowrap;
-      line-height: 1.1;
+      line-height: 1.08;
     }
 
     .cluster-stage {
@@ -515,57 +519,57 @@
     }
 
     .cluster-badge {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 900;
       letter-spacing: 0.08em;
       color: var(--accent-2);
-      margin-bottom: 0.08rem;
+      margin-bottom: 0.06rem;
       white-space: nowrap;
-      line-height: 1.1;
+      line-height: 1.05;
     }
 
     .cluster-badge::before { content: var(--cluster-badge); }
 
     .cluster-speed-big {
-      font-size: 1.38rem;
+      font-size: 1.32rem;
       font-weight: 900;
-      line-height: 1.08;
+      line-height: 1.06;
       white-space: nowrap;
     }
 
     .cluster-sub {
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       color: var(--text-muted);
-      margin-top: 0.16rem;
+      margin-top: 0.12rem;
       white-space: nowrap;
     }
 
     .cluster-sub.hidden-sub { display: none; }
 
     .cluster-alert-screen {
-      margin-top: 0.22rem;
+      margin-top: 0.16rem;
       width: 100%;
-      min-height: 21px;
-      padding: 0.16rem 0.34rem;
-      border-radius: 6px;
+      min-height: 17px;
+      padding: 0.08rem 0.26rem;
+      border-radius: 5px;
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid rgba(148, 163, 184, 0.22);
-      font-size: 0.66rem;
+      font-size: 0.58rem;
       font-weight: 800;
       letter-spacing: 0.02em;
       color: var(--text-muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.22rem;
+      gap: 0.18rem;
       white-space: nowrap;
     }
 
-    .cluster-alert-screen.hidden-sign { display: none; }
+    .cluster-alert-screen.hidden-sign { display: none !important; }
 
     .cluster-alert-screen svg {
-      width: 15px;
-      height: 13px;
+      width: 12px;
+      height: 11px;
       flex-shrink: 0;
     }
 
@@ -633,7 +637,7 @@
     <div class="top-bar">
       <button id="connectBtn">Connect QCAR</button>
       <button id="lightsBtn" disabled>Lights: ON</button>
-      <button type="button" id="hornBtn" class="mini-btn">Horn (L3/R3/H)</button>
+      <button type="button" id="hornBtn" class="mini-btn">Horn (L3/R3/D-Pad/H)</button>
       <button type="button" id="soundBtn" class="sound-btn">Sound: OFF (□)</button>
       <button type="button" id="openMenuBtn" class="mini-btn">Menus</button>
     </div>
@@ -648,19 +652,6 @@
     </div>
 
     <div class="dash-box">
-      <div class="cluster-telltales-strip" aria-label="Cluster car telltale indicators">
-        <span id="ttBattery" class="sym-icon"></span>
-        <span id="ttBrake" class="sym-icon"></span>
-        <span id="ttHardBrake" class="sym-icon"></span>
-        <span id="ttReverse" class="sym-icon"></span>
-        <span id="ttBoost" class="sym-icon"></span>
-        <span id="ttSteer" class="sym-icon"></span>
-        <span id="ttShift" class="sym-icon"></span>
-        <span id="ttLights" class="sym-icon on-info"></span>
-        <span id="ttCruise" class="sym-icon"></span>
-        <span id="ttRedline" class="sym-icon"></span>
-      </div>
-
       <!-- BMW / Angled Wings Cluster -->
       <div class="cluster-svg-wrap bmw-live-wrap">
         <svg viewBox="0 0 460 190">
@@ -681,11 +672,12 @@
             <div id="bmwSpeedVal" class="bmw-wing-val">0%</div>
             <div class="bmw-wing-unit">OUTPUT</div>
           </div>
-          <div class="bmw-center-bay">
+          <div id="bmwCenterBay" class="bmw-center-bay">
             <div class="cluster-badge"></div>
             <div id="bmwGearText" class="center-main-val">0%</div>
             <div id="bmwSubText" class="cluster-sub">D · M1 · AUTO</div>
             <div id="bmwAlertScreen" class="cluster-alert-screen"></div>
+            <div class="cluster-telltales-inside" data-telltale-slot="bmw"></div>
           </div>
           <div class="bmw-wing-readout">
             <div id="bmwRpmVal" class="bmw-wing-val">0.8</div>
@@ -719,11 +711,12 @@
             <div id="audiRpmMini" class="audi-side-val">850</div>
             <div class="audi-side-lbl">RPM</div>
           </div>
-          <div class="bmw-center-bay">
+          <div id="audiCenterBay" class="bmw-center-bay">
             <div class="cluster-badge"></div>
             <div id="audiCenterText" class="center-main-val">0%</div>
             <div id="audiSubText" class="cluster-sub">D · M1 · AUTO</div>
             <div id="audiAlertScreen" class="cluster-alert-screen"></div>
+            <div class="cluster-telltales-inside" data-telltale-slot="audi"></div>
           </div>
           <div class="audi-side-num">
             <div id="audiSpeedMini" class="audi-side-val">0%</div>
@@ -769,11 +762,12 @@
             <div id="benzSpeedVal" class="benz-dial-val">0%</div>
             <div class="benz-dial-lbl">OUTPUT</div>
           </div>
-          <div class="bmw-center-bay">
+          <div id="benzCenterBay" class="bmw-center-bay">
             <div class="cluster-badge"></div>
             <div id="benzCenterText" class="center-main-val">0%</div>
             <div id="benzSubText" class="cluster-sub">D · M1 · AUTO</div>
             <div id="benzAlertScreen" class="cluster-alert-screen"></div>
+            <div class="cluster-telltales-inside" data-telltale-slot="benz"></div>
           </div>
           <div class="benz-dial-readout">
             <div id="benzRpmVal" class="benz-dial-val">0.8</div>
@@ -813,6 +807,7 @@
           <div id="clusterSpeedBig" class="cluster-speed-big">0%</div>
           <div id="clusterGearReadout" class="cluster-sub">D · M1 · AUTO</div>
           <div id="clusterAlertScreen" class="cluster-alert-screen"></div>
+          <div class="cluster-telltales-inside" data-telltale-slot="stage"></div>
         </div>
 
         <div class="gauge-wrap speed-pod">
@@ -889,7 +884,7 @@
 
     <div class="hint">
       Controller: Sticks Steer (no D-Pad steer) · R2 Gas/Rev · L2 Brake · L1/R1 Shift<br />
-      L3/R3/D-Up Horn · Options Toggle Auto/Manual · ○ Park Brake · ✕ Cruise · △ Lights · □ Sound
+      L3/R3/D-Pad Up/Down Horn · Options Toggle Auto/Manual · ○ Park Brake · ✕ Cruise · △ Lights · □ Sound
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
@@ -931,6 +926,10 @@
         <div class="check-row">
           <label for="toggleCenterSign">Show Center Telltale Sign Pop-Up</label>
           <input id="toggleCenterSign" type="checkbox" checked />
+        </div>
+        <div class="check-row">
+          <label for="toggleInsideTelltales">Show Cluster Telltale Icons</label>
+          <input id="toggleInsideTelltales" type="checkbox" checked />
         </div>
       </div>
 
@@ -1104,6 +1103,8 @@
     const MIN_RPM = 850;
     const MAX_RPM = 7400;
 
+    const TELLTALE_KEYS = ['battery', 'parkBrake', 'hardBrake', 'reverse', 'boost', 'steer', 'shift', 'lights', 'cruise', 'redline'];
+
     const THEME_DEFAULT_SOUND = {
       g80: 'm4', audi: 'i5', benz: 'v8', gt3: 'flat6', vw: 'i4t',
       ferrari: 'v10', lambo: 'v10', aston: 'v8', mclaren: 'v10', jaguar: 'v8',
@@ -1261,7 +1262,7 @@
     let centerReadoutMode = 'output';
 
     let prevCross = false, prevCircle = false, prevSquare = false, prevTriangle = false;
-    let prevL1 = false, prevR1 = false, prevL3 = false, prevR3 = false, prevDpadUp = false, prevOptions = false;
+    let prevL1 = false, prevR1 = false, prevL3 = false, prevR3 = false, prevDpadUp = false, prevDpadDown = false, prevOptions = false;
 
     let soundProfile = 'm4', hornTone = 'dual', stickDeadzone = 0.25, customAudioUrl = null;
     const customAudio = new Audio();
@@ -1327,18 +1328,19 @@
     const tripTimeEl = document.getElementById('tripTime');
     const telemetryLogEl = document.getElementById('telemetryLog');
 
-    const ttMap = {
-      battery: document.getElementById('ttBattery'),
-      parkBrake: document.getElementById('ttBrake'),
-      hardBrake: document.getElementById('ttHardBrake'),
-      reverse: document.getElementById('ttReverse'),
-      boost: document.getElementById('ttBoost'),
-      steer: document.getElementById('ttSteer'),
-      shift: document.getElementById('ttShift'),
-      lights: document.getElementById('ttLights'),
-      cruise: document.getElementById('ttCruise'),
-      redline: document.getElementById('ttRedline')
-    };
+    // Populate inside-cluster telltale grids in all cluster center bays
+    const insideTelltaleSlots = Array.from(document.querySelectorAll('.cluster-telltales-inside'));
+    const insideIconElementsByKey = Object.fromEntries(TELLTALE_KEYS.map(k => [k, []]));
+
+    insideTelltaleSlots.forEach(slot => {
+      TELLTALE_KEYS.forEach(key => {
+        const span = document.createElement('span');
+        span.className = 'sym-icon';
+        span.dataset.sign = key;
+        slot.appendChild(span);
+        insideIconElementsByKey[key].push(span);
+      });
+    });
 
     function getCenterPrimaryText(speedPct, rpm) {
       const loadPct = Math.round(Math.max(0, Math.min(100, boostPressure * 100)));
@@ -1351,8 +1353,18 @@
 
     function applyThemeSignIcons() {
       const theme = document.body.dataset.theme || 'g80';
-      Object.entries(ttMap).forEach(([key, el]) => {
-        el.innerHTML = getSignSvg(key, theme);
+      TELLTALE_KEYS.forEach(key => {
+        const svgHtml = getSignSvg(key, theme);
+        insideIconElementsByKey[key].forEach(el => {
+          el.innerHTML = svgHtml;
+        });
+      });
+    }
+
+    function setInsideSignState(key, modeClass, active) {
+      insideIconElementsByKey[key].forEach(el => {
+        el.classList.remove('on-warn', 'on-danger', 'on-info');
+        if (active && modeClass) el.classList.add(modeClass);
       });
     }
 
@@ -1416,11 +1428,12 @@
 
     function updateAlertScreens(cls, signType, label = '') {
       const theme = document.body.dataset.theme || 'g80';
+      const showSign = Boolean(document.getElementById('toggleCenterSign')?.checked);
       const html = signType ? `${getSignSvg(signType, theme)}${label ? `<span>${label}</span>` : ''}` : '—';
       [clusterAlertScreen, bmwAlertScreen, audiAlertScreen, benzAlertScreen].forEach(el => {
         if (!el) return;
         el.className = 'cluster-alert-screen';
-        if (!document.getElementById('toggleCenterSign')?.checked) el.classList.add('hidden-sign');
+        if (!showSign) el.classList.add('hidden-sign');
         if (cls) el.classList.add(cls);
         el.innerHTML = html;
       });
@@ -1430,19 +1443,16 @@
       const lowBatDanger = bleBatteryPct !== null && bleBatteryPct <= 10;
       const lowBatWarn = bleBatteryPct !== null && bleBatteryPct > 10 && bleBatteryPct <= 25;
 
-      ttMap.battery.classList.remove('on-warn', 'on-danger');
-      if (lowBatDanger) ttMap.battery.classList.add('on-danger');
-      else if (lowBatWarn) ttMap.battery.classList.add('on-warn');
-
-      ttMap.parkBrake.classList.toggle('on-danger', parkingBrake);
-      ttMap.hardBrake.classList.toggle('on-danger', isBraking);
-      ttMap.reverse.classList.toggle('on-warn', isReverse);
-      ttMap.boost.classList.toggle('on-info', isBoosting);
-      ttMap.steer.classList.toggle('on-info', isSteering);
-      ttMap.shift.classList.toggle('on-warn', isShifting);
-      ttMap.lights.classList.toggle('on-info', lightsOn);
-      ttMap.cruise.classList.toggle('on-info', cruiseActive);
-      ttMap.redline.classList.toggle('on-danger', atRedline);
+      setInsideSignState('battery', lowBatDanger ? 'on-danger' : 'on-warn', lowBatDanger || lowBatWarn);
+      setInsideSignState('parkBrake', 'on-danger', parkingBrake);
+      setInsideSignState('hardBrake', 'on-danger', isBraking);
+      setInsideSignState('reverse', 'on-warn', isReverse);
+      setInsideSignState('boost', 'on-info', isBoosting);
+      setInsideSignState('steer', 'on-info', isSteering);
+      setInsideSignState('shift', 'on-warn', isShifting);
+      setInsideSignState('lights', 'on-info', lightsOn);
+      setInsideSignState('cruise', 'on-info', cruiseActive);
+      setInsideSignState('redline', 'on-danger', atRedline);
 
       if (atRedline) updateAlertScreens('alert-danger', 'redline', '');
       else if (lowBatDanger) updateAlertScreens('alert-danger', 'battery', `${bleBatteryPct}%`);
@@ -1806,9 +1816,9 @@
         const l1P = Boolean(gp.buttons.at(4)?.pressed), r1P = Boolean(gp.buttons.at(5)?.pressed);
         if (l1P && !prevL1) shiftGear(-1, false); if (r1P && !prevR1) shiftGear(1, false);
         prevL1 = l1P; prevR1 = r1P;
-        const l3P = Boolean(gp.buttons.at(10)?.pressed), r3P = Boolean(gp.buttons.at(11)?.pressed), upP = Boolean(gp.buttons.at(12)?.pressed);
-        if ((l3P && !prevL3) || (r3P && !prevR3) || (upP && !prevDpadUp)) playHorn();
-        prevL3 = l3P; prevR3 = r3P; prevDpadUp = upP;
+        const l3P = Boolean(gp.buttons.at(10)?.pressed), r3P = Boolean(gp.buttons.at(11)?.pressed), upP = Boolean(gp.buttons.at(12)?.pressed), downP = Boolean(gp.buttons.at(13)?.pressed);
+        if ((l3P && !prevL3) || (r3P && !prevR3) || (upP && !prevDpadUp) || (downP && !prevDpadDown)) playHorn();
+        prevL3 = l3P; prevR3 = r3P; prevDpadUp = upP; prevDpadDown = downP;
         const optP = Boolean(gp.buttons.at(9)?.pressed || gp.buttons.at(8)?.pressed);
         if (optP && !prevOptions) toggleShiftMode(); prevOptions = optP;
       }
@@ -1981,6 +1991,9 @@
     };
     document.getElementById('toggleCenterSign').onchange = e => {
       [bmwAlertScreen, clusterAlertScreen, audiAlertScreen, benzAlertScreen].forEach(el => el?.classList.toggle('hidden-sign', !e.target.checked));
+    };
+    document.getElementById('toggleInsideTelltales').onchange = e => {
+      insideTelltaleSlots.forEach(el => el.classList.toggle('hidden-telltales', !e.target.checked));
     };
 
     document.getElementById('layoutSelect').onchange = e => { setClusterLayout(e.target.value); };
