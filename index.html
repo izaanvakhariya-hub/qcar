@@ -233,11 +233,10 @@
     }
 
     body[data-layout="benz-cockpit"] .dash-box {
-      border-radius: 86px 86px 28px 28px;
-      border-width: 3px;
-      background:
-        radial-gradient(ellipse at 50% 35%, rgba(30, 64, 175, 0.22), transparent 65%),
-        linear-gradient(180deg, #111318 0%, #050608 100%);
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      padding: 0.35rem 0.25rem 0.5rem;
     }
 
     body[data-shape="exotic-center"] .dash-box { border-radius: 28px; }
@@ -733,41 +732,37 @@
         </div>
       </div>
 
-      <!-- Mercedes Cluster (Dipped Center + Left Speed Dial + Right Tach Dial + Red Needles) -->
+      <!-- Mercedes Screen-Only Cluster (Clean Dipped Display, No Mounting Tabs) -->
       <div class="cluster-svg-wrap benz-cockpit-wrap">
-        <svg viewBox="0 0 460 198">
+        <svg viewBox="0 0 460 186">
           <defs>
             <linearGradient id="benzScreenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#0a1633" />
-              <stop offset="55%" stop-color="#070c18" />
-              <stop offset="100%" stop-color="#05070c" />
+              <stop offset="0%" stop-color="#0b1838" />
+              <stop offset="52%" stop-color="#060b17" />
+              <stop offset="100%" stop-color="#04060b" />
             </linearGradient>
           </defs>
-          <!-- Outer sculpted binnacle with dipped center -->
-          <path d="M 18 134 C 12 64 78 14 230 14 C 382 14 448 64 442 134 C 436 168 398 184 356 184 C 312 184 282 152 230 152 C 178 152 148 184 104 184 C 62 184 24 168 18 134 Z"
-                fill="url(#benzScreenGrad)" stroke="#64748b" stroke-width="2.5" />
+          <path d="M 14 126 C 8 56 76 10 230 10 C 384 10 452 56 446 126 C 440 160 400 176 356 176 C 312 176 282 144 230 144 C 178 144 148 176 104 176 C 60 176 20 160 14 126 Z"
+                fill="url(#benzScreenGrad)" stroke="#475569" stroke-width="2" />
 
-          <!-- Left Round Speed/Output Dial -->
-          <circle cx="88" cy="100" r="54" fill="#070a12" stroke="#cbd5e1" stroke-width="2" />
-          <circle cx="88" cy="100" r="46" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="1.5" />
-          <g id="benzLeftNeedle" transform="rotate(-120 88 100)">
-            <polygon points="86.5,104 89.5,104 88.6,52 87.4,52" fill="#ef4444" />
-            <circle cx="88" cy="100" r="5" fill="#e2e8f0" />
+          <circle cx="88" cy="94" r="54" fill="#070a12" stroke="#cbd5e1" stroke-width="1.8" />
+          <circle cx="88" cy="94" r="46" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="1.5" />
+          <g id="benzLeftNeedle" transform="rotate(-120 88 94)">
+            <polygon points="86.5,98 89.5,98 88.6,46 87.4,46" fill="#ef4444" />
+            <circle cx="88" cy="94" r="5" fill="#e2e8f0" />
           </g>
-          <text x="88" y="138" fill="#94a3b8" font-size="7.5" font-weight="700" text-anchor="middle">FUEL · 1/2</text>
+          <text x="88" y="132" fill="#94a3b8" font-size="7.5" font-weight="700" text-anchor="middle">FUEL · 1/2</text>
 
-          <!-- Right Round Tachometer Dial -->
-          <circle cx="372" cy="100" r="54" fill="#070a12" stroke="#cbd5e1" stroke-width="2" />
-          <circle cx="372" cy="100" r="46" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="1.5" />
-          <g id="benzRightNeedle" transform="rotate(-120 372 100)">
-            <polygon points="370.5,104 373.5,104 372.6,52 371.4,52" fill="#ef4444" />
-            <circle cx="372" cy="100" r="5" fill="#e2e8f0" />
+          <circle cx="372" cy="94" r="54" fill="#070a12" stroke="#cbd5e1" stroke-width="1.8" />
+          <circle cx="372" cy="94" r="46" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="1.5" />
+          <g id="benzRightNeedle" transform="rotate(-120 372 94)">
+            <polygon points="370.5,98 373.5,98 372.6,46 371.4,46" fill="#ef4444" />
+            <circle cx="372" cy="94" r="5" fill="#e2e8f0" />
           </g>
-          <text x="372" y="138" fill="#94a3b8" font-size="7.5" font-weight="700" text-anchor="middle">TEMP · 90°C</text>
+          <text x="372" y="132" fill="#94a3b8" font-size="7.5" font-weight="700" text-anchor="middle">TEMP · 90°C</text>
 
-          <!-- Top-left & Top-right digital info accents -->
-          <text x="156" y="34" fill="#cbd5e1" font-size="8.5" font-weight="700">-°C</text>
-          <text x="278" y="34" fill="#cbd5e1" font-size="8.5" font-weight="700">12:09</text>
+          <text x="156" y="28" fill="#cbd5e1" font-size="8.5" font-weight="700">-°C</text>
+          <text x="278" y="28" fill="#cbd5e1" font-size="8.5" font-weight="700">12:09</text>
         </svg>
         <div class="benz-cockpit-overlay">
           <div class="benz-dial-readout">
@@ -898,7 +893,7 @@
     </div>
 
     <div id="telemetryLog" class="telemetry-log">
-      Mercedes twin-round + dipped-center cluster matched to reference.
+      Ready.
     </div>
   </div>
 
@@ -946,7 +941,7 @@
           <select id="layoutSelect">
             <option value="bmw-live">BMW Live Cockpit (Curved Wings)</option>
             <option value="audi-cockpit">Audi Virtual Cockpit (Twin Dials)</option>
-            <option value="benz-cockpit">Mercedes Cluster (Twin Dials + Dip)</option>
+            <option value="benz-cockpit">Mercedes Screen (Dipped Contour)</option>
             <option value="center-tach">Center Tach &amp; EV Focus</option>
           </select>
         </div>
@@ -1735,8 +1730,8 @@
 
       const benzLeftDeg = -120 + (clampedSpeed / 100) * 240;
       const benzRightDeg = -120 + (rpmPct / 100) * 240;
-      benzLeftNeedle.setAttribute('transform', `rotate(${benzLeftDeg.toFixed(1)} 88 100)`);
-      benzRightNeedle.setAttribute('transform', `rotate(${benzRightDeg.toFixed(1)} 372 100)`);
+      benzLeftNeedle.setAttribute('transform', `rotate(${benzLeftDeg.toFixed(1)} 88 94)`);
+      benzRightNeedle.setAttribute('transform', `rotate(${benzRightDeg.toFixed(1)} 372 94)`);
       benzSpeedVal.textContent = `${clampedSpeed}%`;
       benzRpmVal.textContent = (roundedRpm / 1000).toFixed(1);
 
