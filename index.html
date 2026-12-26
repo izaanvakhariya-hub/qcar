@@ -35,7 +35,7 @@
       --cluster-ring: #52525b; --cluster-badge: "AUDI RS"; --sign-info: #f8fafc; --sign-warn: #ef4444;
     }
     body[data-theme="benz"] {
-      --bg: #060913; --card-bg: #0c1222; --card-border: #1d2b4a; --box-bg: #11192e;
+      --bg: #050812; --card-bg: #0b1120; --card-border: #1b2a4a; --box-bg: #0e172c;
       --text-main: #f8fafc; --text-muted: #93c5fd; --accent: #38bdf8; --accent-2: #ef4444;
       --cluster-ring: #3b82f6; --cluster-badge: "AMG"; --sign-info: #38bdf8; --sign-warn: #facc15;
     }
@@ -146,7 +146,7 @@
       background: var(--bg);
       color: var(--text-main);
       text-align: center;
-      padding: 0.75rem;
+      padding: 0.7rem;
       margin: 0;
       transition: background 0.25s ease, color 0.25s ease;
     }
@@ -183,7 +183,7 @@
       margin: 0.25rem auto;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      padding: 0.95rem;
+      padding: 0.9rem;
       border-radius: 14px;
       transition: box-shadow 0.08s ease, border-color 0.2s ease;
     }
@@ -201,14 +201,14 @@
       background: linear-gradient(90deg, var(--accent) 0% 50%, var(--accent-2) 50% 100%);
     }
 
-    h1 { margin: 0 0 0.55rem; font-size: 1.24rem; }
+    h1 { margin: 0 0 0.5rem; font-size: 1.22rem; }
     .top-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.25rem; }
     .sound-btn { background: #2b313d; color: #f8fafc; }
     .sound-btn.active { background: var(--accent); color: #111; }
-    .status { color: var(--ok); font-weight: 700; margin: 0.5rem 0 0.12rem; font-size: 0.9rem; }
-    .gp-status { color: var(--text-muted); font-size: 0.78rem; margin-bottom: 0.4rem; word-break: break-word; }
-    .meta-bar { display: flex; justify-content: center; gap: 0.4rem; flex-wrap: wrap; font-size: 0.76rem; margin-bottom: 0.5rem; }
-    .pill { background: var(--box-bg); border: 1px solid var(--card-border); padding: 0.24rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .status { color: var(--ok); font-weight: 700; margin: 0.45rem 0 0.1rem; font-size: 0.9rem; }
+    .gp-status { color: var(--text-muted); font-size: 0.76rem; margin-bottom: 0.35rem; word-break: break-word; }
+    .meta-bar { display: flex; justify-content: center; gap: 0.35rem; flex-wrap: wrap; font-size: 0.74rem; margin-bottom: 0.45rem; }
+    .pill { background: var(--box-bg); border: 1px solid var(--card-border); padding: 0.22rem 0.5rem; border-radius: 999px; white-space: nowrap; }
 
     .dash-box {
       background:
@@ -216,9 +216,9 @@
         linear-gradient(180deg, #0b0e14 0%, #05070a 100%);
       border: 2px solid var(--cluster-ring);
       border-radius: 44px 44px 24px 24px;
-      padding: 0.65rem 0.65rem 0.75rem;
-      margin: 0.55rem auto;
-      max-width: 486px;
+      padding: 0.6rem 0.55rem 0.7rem;
+      margin: 0.5rem auto;
+      max-width: 492px;
       box-shadow:
         inset 0 8px 22px rgba(0,0,0,0.75),
         inset 0 0 36px rgba(0,0,0,0.55),
@@ -233,46 +233,50 @@
     }
 
     body[data-layout="benz-cockpit"] .dash-box {
-      border: none;
-      background: transparent;
-      box-shadow: none;
-      padding: 0.35rem 0.25rem 0.5rem;
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      background:
+        radial-gradient(ellipse at 50% 10%, rgba(56, 189, 248, 0.08), transparent 65%),
+        linear-gradient(180deg, #080d1a 0%, #04060c 100%);
+      border-radius: 26px;
+      padding: 0.55rem 0.45rem 0.65rem;
     }
 
     body[data-shape="exotic-center"] .dash-box { border-radius: 28px; }
     body[data-shape="ev-horizon"] .dash-box { border-radius: 22px; }
 
-    /* Mobile quick-switcher bar for all Mercedes cluster views */
+    /* Mobile wrapped switcher bar for all Mercedes MBUX cluster views */
     .mbux-mobile-bar {
       display: none;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      gap: 0.25rem;
-      padding: 0.25rem 0.15rem 0.35rem;
-      margin-bottom: 0.3rem;
-      scrollbar-width: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.24rem;
+      padding: 0.1rem 0.1rem 0.42rem;
     }
-    .mbux-mobile-bar::-webkit-scrollbar { display: none; }
     body[data-layout="benz-cockpit"] .mbux-mobile-bar {
       display: flex;
     }
     .mbux-mode-chip {
-      flex: 0 0 auto;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      border: 1px solid rgba(148, 163, 184, 0.26);
       border-radius: 999px;
-      padding: 0.24rem 0.52rem;
-      font-size: 0.68rem;
+      padding: 0.22rem 0.5rem;
+      font-size: 0.65rem;
       font-weight: 700;
       margin: 0;
+      line-height: 1.15;
       white-space: nowrap;
     }
     .mbux-mode-chip.active {
       background: var(--accent);
-      color: #090d16;
+      color: #07101c;
       border-color: var(--accent);
+    }
+    body[data-benz-mode="sport"] .mbux-mode-chip.active,
+    body[data-benz-mode="supersport"] .mbux-mode-chip.active {
+      background: #ef4444;
+      color: #fff;
+      border-color: #ef4444;
     }
 
     /* Telltales rendered INSIDE the cluster center display */
@@ -281,10 +285,10 @@
       grid-template-columns: repeat(5, 1fr);
       gap: 2px;
       padding: 2px 3px;
-      margin-top: 0.2rem;
+      margin-top: 0.16rem;
       width: 100%;
-      border-radius: 7px;
-      background: rgba(2, 6, 23, 0.78);
+      border-radius: 6px;
+      background: rgba(2, 6, 23, 0.82);
       border: 1px solid rgba(148, 163, 184, 0.16);
     }
 
@@ -293,20 +297,20 @@
     }
 
     .sym-icon {
-      height: 14px;
+      height: 13px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       border-radius: 3px;
       border: 1px solid transparent;
       color: #64748b;
-      opacity: 0.26;
+      opacity: 0.25;
       transition: all 0.14s ease;
     }
 
     .sym-icon svg {
-      width: 11px;
-      height: 10px;
+      width: 10px;
+      height: 9px;
       display: block;
     }
 
@@ -341,7 +345,7 @@
       display: none;
       position: relative;
       width: 100%;
-      max-width: 452px;
+      max-width: 468px;
       margin: 0 auto;
     }
 
@@ -398,33 +402,36 @@
       letter-spacing: 0.04em;
     }
 
+    /* Realistic Widescreen MBUX Cockpit Overlay */
     .benz-cockpit-overlay {
       position: absolute;
       inset: 0;
       display: grid;
-      grid-template-columns: 23% 54% 23%;
+      grid-template-columns: 24% 52% 24%;
       align-items: center;
-      padding: 0.32rem 0.45rem 0.45rem;
+      padding: 0.65rem 0.35rem 0.35rem;
       pointer-events: none;
     }
 
     .benz-dial-readout {
       text-align: center;
-      margin-top: 1.35rem;
+      margin-top: 0.95rem;
     }
 
     .benz-dial-val {
-      font-size: clamp(0.68rem, 2.3vw, 0.9rem);
+      font-size: clamp(0.66rem, 2.1vw, 0.88rem);
       font-weight: 900;
       color: #f8fafc;
       line-height: 1.05;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
     .benz-dial-lbl {
-      font-size: clamp(0.42rem, 1.3vw, 0.5rem);
-      font-weight: 700;
+      font-size: clamp(0.4rem, 1.15vw, 0.48rem);
+      font-weight: 800;
       color: #93c5fd;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
+      margin-top: 1px;
     }
 
     .bmw-wing-readout {
@@ -457,17 +464,18 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0.24rem 0.36rem;
-      border-radius: 12px;
-      background: rgba(2, 6, 23, 0.88);
+      padding: 0.22rem 0.32rem;
+      border-radius: 10px;
+      background: rgba(3, 8, 20, 0.88);
       border: 1px solid rgba(148, 163, 184, 0.25);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.2s ease, background 0.2s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.2s ease, background 0.2s ease, opacity 0.2s ease;
     }
 
     #benzCenterBay {
       width: 100%;
-      max-width: 196px;
+      max-width: 214px;
       margin: 0 auto;
+      backdrop-filter: blur(2px);
     }
 
     .bmw-center-bay {
@@ -484,7 +492,7 @@
     body[data-center-style="accent"] .bmw-center-bay,
     body[data-center-style="accent"] .cluster-center {
       border-color: var(--accent);
-      box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 28%, transparent);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 24%, transparent);
     }
     body[data-center-style="alert"] .bmw-center-bay,
     body[data-center-style="alert"] .cluster-center {
@@ -498,48 +506,72 @@
     }
 
     /* Mercedes MBUX mode-specific visuals */
+    .mbux-top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 0.2rem;
+      margin-bottom: 0.04rem;
+    }
+
     .mbux-mode-tag {
-      font-size: 0.48rem;
+      font-size: 0.45rem;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 0.04rem;
       white-space: nowrap;
     }
 
     .mbux-extra-panel {
       display: none;
       width: 100%;
-      margin-top: 0.14rem;
-      padding: 0.14rem 0.24rem;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      font-size: 0.5rem;
+      margin-top: 0.12rem;
+      padding: 0.12rem 0.22rem;
+      border-radius: 5px;
+      background: rgba(10, 18, 36, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 0.46rem;
       line-height: 1.22;
-      color: #cbd5e1;
+      color: #e2e8f0;
       text-align: center;
     }
 
     body[data-benz-mode="assistance"] .mbux-assist-panel { display: block; }
-    body[data-benz-mode="navigation"] .mbux-nav-panel { display: block; }
+    body[data-benz-mode="navigation"] .mbux-nav-panel {
+      display: block;
+      background: linear-gradient(180deg, rgba(13, 42, 74, 0.9), rgba(8, 22, 42, 0.92));
+      border-color: rgba(56, 189, 248, 0.45);
+    }
     body[data-benz-mode="individual"] .mbux-indiv-panel { display: block; }
+    body[data-benz-mode="service"] .mbux-service-panel { display: block; }
+    body[data-benz-mode="offroad"] .mbux-offroad-panel { display: block; }
+    body[data-benz-mode="supersport"] .mbux-sport-panel,
+    body[data-benz-mode="sport"] .mbux-sport-panel {
+      display: block;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
 
     body[data-benz-mode="understated"] #benzCenterBay {
-      background: rgba(5, 8, 16, 0.72);
+      background: rgba(4, 7, 14, 0.65);
       border-color: rgba(148, 163, 184, 0.12);
       box-shadow: none;
     }
     body[data-benz-mode="understated"] #benzSubText,
-    body[data-benz-mode="understated"] .cluster-telltales-inside {
-      opacity: 0.45;
+    body[data-benz-mode="understated"] .cluster-telltales-inside,
+    body[data-benz-mode="understated"] #benzAlertScreen {
+      opacity: 0.28;
     }
 
     body[data-benz-mode="sport"] #benzCenterBay,
     body[data-benz-mode="supersport"] #benzCenterBay {
       border-color: #ef4444;
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.32);
+    }
+    body[data-benz-mode="supersport"] .mbux-mode-tag,
+    body[data-benz-mode="sport"] .mbux-mode-tag {
+      color: #f87171;
     }
 
     .mbux-nav-bar {
@@ -556,16 +588,26 @@
     }
     .mbux-nav-sub {
       color: #93c5fd;
-      font-size: 0.46rem;
+      font-size: 0.43rem;
+      margin-top: 0.03rem;
+    }
+    .mbux-lane-track {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.43rem;
+      color: #7dd3fc;
       margin-top: 0.04rem;
+      padding-top: 0.03rem;
+      border-top: 1px dashed rgba(125, 211, 252, 0.22);
     }
 
     .center-main-val {
-      font-size: clamp(0.88rem, 2.9vw, 1.15rem);
+      font-size: clamp(0.84rem, 2.7vw, 1.1rem);
       font-weight: 900;
       color: #f8fafc;
       white-space: nowrap;
-      line-height: 1.08;
+      line-height: 1.06;
     }
 
     .cluster-stage {
@@ -621,11 +663,11 @@
     }
 
     .cluster-badge {
-      font-size: 0.56rem;
+      font-size: 0.5rem;
       font-weight: 900;
       letter-spacing: 0.08em;
       color: var(--accent-2);
-      margin-bottom: 0.04rem;
+      margin-bottom: 0.02rem;
       white-space: nowrap;
       line-height: 1.05;
     }
@@ -640,38 +682,38 @@
     }
 
     .cluster-sub {
-      font-size: 0.54rem;
+      font-size: 0.5rem;
       color: var(--text-muted);
-      margin-top: 0.08rem;
+      margin-top: 0.05rem;
       white-space: nowrap;
     }
 
     .cluster-sub.hidden-sub { display: none; }
 
     .cluster-alert-screen {
-      margin-top: 0.14rem;
+      margin-top: 0.1rem;
       width: 100%;
-      min-height: 16px;
-      padding: 0.06rem 0.24rem;
-      border-radius: 5px;
+      min-height: 14px;
+      padding: 0.04rem 0.2rem;
+      border-radius: 4px;
       background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      font-size: 0.54rem;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 0.48rem;
       font-weight: 800;
       letter-spacing: 0.02em;
       color: var(--text-muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.18rem;
+      gap: 0.16rem;
       white-space: nowrap;
     }
 
     .cluster-alert-screen.hidden-sign { display: none !important; }
 
     .cluster-alert-screen svg {
-      width: 11px;
-      height: 10px;
+      width: 10px;
+      height: 9px;
       flex-shrink: 0;
     }
 
@@ -731,11 +773,12 @@
     .check-row { display: flex; justify-content: space-between; align-items: center; margin: 0.35rem 0; font-size: 0.84rem; }
 
     @media (max-width: 420px) {
-      body { padding: 0.5rem; }
-      .card { padding: 0.7rem; }
+      body { padding: 0.45rem; }
+      .card { padding: 0.65rem; }
       .bmw-live-overlay { padding: 0.2rem 1.4rem 0; }
       .audi-cockpit-overlay { padding: 0.25rem 0.85rem 0.35rem; }
-      .benz-dial-readout { margin-top: 1.05rem; }
+      .benz-cockpit-overlay { padding: 0.55rem 0.22rem 0.25rem; }
+      .benz-dial-readout { margin-top: 0.75rem; }
       .gauge-wrap { width: 138px; height: 92px; }
       .cluster-center { min-width: 106px; max-width: 126px; }
     }
@@ -841,44 +884,63 @@
       <div class="cluster-svg-wrap benz-cockpit-wrap">
         <div id="mbuxMobileBar" class="mbux-mobile-bar" role="tablist" aria-label="Mercedes cluster display modes">
           <button type="button" class="mbux-mode-chip active" data-benz-mode="classic">Classic</button>
-          <button type="button" class="mbux-mode-chip" data-benz-mode="exclusive">Exclusive</button>
           <button type="button" class="mbux-mode-chip" data-benz-mode="sport">Sport</button>
-          <button type="button" class="mbux-mode-chip" data-benz-mode="supersport">Supersport</button>
-          <button type="button" class="mbux-mode-chip" data-benz-mode="assistance">Assistance</button>
           <button type="button" class="mbux-mode-chip" data-benz-mode="understated">Understated</button>
           <button type="button" class="mbux-mode-chip" data-benz-mode="navigation">Navigation</button>
+          <button type="button" class="mbux-mode-chip" data-benz-mode="assistance">Assistance</button>
+          <button type="button" class="mbux-mode-chip" data-benz-mode="service">Service</button>
+          <button type="button" class="mbux-mode-chip" data-benz-mode="supersport">Supersport</button>
+          <button type="button" class="mbux-mode-chip" data-benz-mode="offroad">Off-Road</button>
           <button type="button" class="mbux-mode-chip" data-benz-mode="individual">Individual</button>
         </div>
 
-        <svg viewBox="0 0 460 192">
+        <svg viewBox="0 0 476 196">
           <defs>
             <linearGradient id="benzScreenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#0b1838" />
-              <stop offset="52%" stop-color="#060b17" />
-              <stop offset="100%" stop-color="#04060b" />
+              <stop offset="0%" stop-color="#0a1630" />
+              <stop offset="55%" stop-color="#050a14" />
+              <stop offset="100%" stop-color="#030509" />
+            </linearGradient>
+            <linearGradient id="benzSportGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#2b080d" />
+              <stop offset="55%" stop-color="#0c070c" />
+              <stop offset="100%" stop-color="#040407" />
             </linearGradient>
           </defs>
-          <path d="M 14 128 C 8 56 76 10 230 10 C 384 10 452 56 446 128 C 440 162 400 178 356 178 C 312 178 282 146 230 146 C 178 146 148 178 104 178 C 60 178 20 162 14 128 Z"
-                fill="url(#benzScreenGrad)" stroke="#475569" stroke-width="2" />
 
-          <circle cx="72" cy="96" r="50" fill="#070a12" stroke="#cbd5e1" stroke-width="1.8" />
-          <circle cx="72" cy="96" r="42" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="1.5" />
+          <!-- Outer MBUX bezel & curved display contour -->
+          <rect x="6" y="6" width="464" height="184" rx="22" fill="#04060b" stroke="#334155" stroke-width="2" />
+          <path d="M 16 126 C 12 52 80 12 238 12 C 396 12 464 52 460 126 C 454 164 410 180 364 180 C 316 180 286 154 238 154 C 190 154 160 180 112 180 C 66 180 22 164 16 126 Z"
+                fill="url(#benzScreenGrad)" stroke="#475569" stroke-width="1.6" />
+
+          <!-- Subtle navigation map grid lines inside center area -->
+          <g opacity="0.22" stroke="#38bdf8" stroke-width="0.8">
+            <line x1="138" y1="42" x2="338" y2="146" />
+            <line x1="145" y1="138" x2="330" y2="46" />
+            <circle cx="238" cy="96" r="36" fill="none" stroke-dasharray="3 3" />
+          </g>
+
+          <!-- Left Round Dial (Output / Speed) -->
+          <circle cx="72" cy="96" r="46" fill="#060911" stroke="#cbd5e1" stroke-width="1.8" />
+          <circle cx="72" cy="96" r="39" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1.4" stroke-dasharray="4 6" />
           <g id="benzLeftNeedle" transform="rotate(-120 72 96)">
-            <polygon points="70.5,100 73.5,100 72.6,48 71.4,48" fill="#ef4444" />
-            <circle cx="72" cy="96" r="4.5" fill="#e2e8f0" />
+            <polygon points="70.8,98 73.2,98 72.3,53 71.7,53" fill="#ef4444" />
+            <circle cx="72" cy="96" r="4" fill="#e2e8f0" />
           </g>
-          <text x="72" y="132" fill="#94a3b8" font-size="7" font-weight="700" text-anchor="middle">FUEL · 1/2</text>
+          <text x="72" y="131" fill="#94a3b8" font-size="6.5" font-weight="700" text-anchor="middle">FUEL · 1/2</text>
 
-          <circle cx="388" cy="96" r="50" fill="#070a12" stroke="#cbd5e1" stroke-width="1.8" />
-          <circle cx="388" cy="96" r="42" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="1.5" />
-          <g id="benzRightNeedle" transform="rotate(-120 388 96)">
-            <polygon points="386.5,100 389.5,100 388.6,48 387.4,48" fill="#ef4444" />
-            <circle cx="388" cy="96" r="4.5" fill="#e2e8f0" />
+          <!-- Right Round Dial (RPM) -->
+          <circle cx="404" cy="96" r="46" fill="#060911" stroke="#cbd5e1" stroke-width="1.8" />
+          <circle cx="404" cy="96" r="39" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1.4" stroke-dasharray="4 6" />
+          <g id="benzRightNeedle" transform="rotate(-120 404 96)">
+            <polygon points="402.8,98 405.2,98 404.3,53 403.7,53" fill="#ef4444" />
+            <circle cx="404" cy="96" r="4" fill="#e2e8f0" />
           </g>
-          <text x="388" y="132" fill="#94a3b8" font-size="7" font-weight="700" text-anchor="middle">TEMP · 90°C</text>
+          <text x="404" y="131" fill="#94a3b8" font-size="6.5" font-weight="700" text-anchor="middle">TEMP · 90°C</text>
 
-          <text x="150" y="26" fill="#cbd5e1" font-size="8" font-weight="700">-°C</text>
-          <text x="286" y="26" fill="#cbd5e1" font-size="8" font-weight="700">12:09</text>
+          <!-- Top status bar inside screen -->
+          <text x="144" y="25" fill="#cbd5e1" font-size="7.5" font-weight="700">19°C</text>
+          <text x="332" y="25" fill="#cbd5e1" font-size="7.5" font-weight="700" text-anchor="end">16:40</text>
         </svg>
 
         <div class="benz-cockpit-overlay">
@@ -888,13 +950,20 @@
           </div>
 
           <div id="benzCenterBay" class="bmw-center-bay">
-            <div id="benzModeTag" class="mbux-mode-tag">CLASSIC</div>
-            <div class="cluster-badge"></div>
+            <div class="mbux-top-strip">
+              <span id="benzModeTag" class="mbux-mode-tag">CLASSIC</span>
+              <span class="cluster-badge"></span>
+            </div>
             <div id="benzCenterText" class="center-main-val">0%</div>
             <div id="benzSubText" class="cluster-sub">D · M1 · AUTO</div>
 
             <div class="mbux-extra-panel mbux-assist-panel" id="benzAssistPanel">
-              DISTRONIC · ACTIVE STEERING · <span id="benzAssistState">STANDBY</span>
+              DISTRONIC · STEERING ASSIST · <span id="benzAssistState">STANDBY</span>
+              <div class="mbux-lane-track">
+                <span>◀ LANE L</span>
+                <span id="benzAssistFollow">DIST: AUTO</span>
+                <span>LANE R ▶</span>
+              </div>
             </div>
 
             <div class="mbux-extra-panel mbux-nav-panel" id="benzNavPanel">
@@ -903,11 +972,23 @@
                 <span id="benzNavStreet">A50 · M6 JUNCTION</span>
                 <span id="benzNavDist">0.4 mi</span>
               </div>
-              <div class="mbux-nav-sub" id="benzNavEta">ETA 12:18 · ROUTE GUIDANCE ACTIVE</div>
+              <div class="mbux-nav-sub" id="benzNavEta">ETA 16:48 · 3D ROUTE ACTIVE</div>
             </div>
 
             <div class="mbux-extra-panel mbux-indiv-panel" id="benzIndivPanel">
               BOOST <span id="benzIndivBoost">0%</span> · BAT <span id="benzIndivBat">--%</span> · <span id="benzIndivCap">80%</span>
+            </div>
+
+            <div class="mbux-extra-panel mbux-service-panel" id="benzServicePanel">
+              TYRES 2.4 BAR · OIL OK · ASSYST DUE 8,400 MI
+            </div>
+
+            <div class="mbux-extra-panel mbux-sport-panel" id="benzSportPanel">
+              G-LOAD <span id="benzSportG">0.0G</span> · BOOST <span id="benzSportBoost">0%</span> · OIL 96°C
+            </div>
+
+            <div class="mbux-extra-panel mbux-offroad-panel" id="benzOffroadPanel">
+              PITCH <span id="benzOffroadPitch">0°</span> · ROLL <span id="benzOffroadRoll">0°</span> · 4MATIC LOCK
             </div>
 
             <div id="benzAlertScreen" class="cluster-alert-screen"></div>
@@ -1050,12 +1131,13 @@
           <label for="benzModeSelect">Mercedes View Style</label>
           <select id="benzModeSelect">
             <option value="classic">Classic</option>
-            <option value="exclusive">Exclusive</option>
             <option value="sport">Sport</option>
-            <option value="supersport">Supersport</option>
-            <option value="assistance">Assistance</option>
             <option value="understated">Understated</option>
             <option value="navigation">Navigation</option>
+            <option value="assistance">Assistance</option>
+            <option value="service">Service</option>
+            <option value="supersport">AMG Supersport</option>
+            <option value="offroad">Off-Road</option>
             <option value="individual">Individual</option>
           </select>
         </div>
@@ -1420,12 +1502,13 @@
 
     const BENZ_MODE_LABELS = {
       classic: 'CLASSIC',
-      exclusive: 'EXCLUSIVE',
       sport: 'SPORT',
-      supersport: 'SUPERSPORT',
-      assistance: 'ASSISTANCE',
       understated: 'UNDERSTATED',
       navigation: 'NAVIGATION',
+      assistance: 'ASSISTANCE',
+      service: 'SERVICE',
+      supersport: 'AMG SUPERSPORT',
+      offroad: 'OFF-ROAD',
       individual: 'INDIVIDUAL'
     };
 
@@ -1494,6 +1577,7 @@
     const benzAlertScreen = document.getElementById('benzAlertScreen');
     const benzModeTag = document.getElementById('benzModeTag');
     const benzAssistState = document.getElementById('benzAssistState');
+    const benzAssistFollow = document.getElementById('benzAssistFollow');
     const benzNavArrow = document.getElementById('benzNavArrow');
     const benzNavStreet = document.getElementById('benzNavStreet');
     const benzNavDist = document.getElementById('benzNavDist');
@@ -1501,6 +1585,10 @@
     const benzIndivBoost = document.getElementById('benzIndivBoost');
     const benzIndivBat = document.getElementById('benzIndivBat');
     const benzIndivCap = document.getElementById('benzIndivCap');
+    const benzSportG = document.getElementById('benzSportG');
+    const benzSportBoost = document.getElementById('benzSportBoost');
+    const benzOffroadPitch = document.getElementById('benzOffroadPitch');
+    const benzOffroadRoll = document.getElementById('benzOffroadRoll');
     const speedGaugeNum = document.getElementById('speedGaugeNum');
     const speedGaugeSub = document.getElementById('speedGaugeSub');
     const boostReadout = document.getElementById('boostReadout');
@@ -1549,6 +1637,7 @@
 
     function getCenterPrimaryText(speedPct, rpm) {
       const loadPct = Math.round(Math.max(0, Math.min(100, boostPressure * 100)));
+      if (benzMode === 'supersport' || benzMode === 'sport') return `${speedPct}% · M${manualGearIndex + 1}`;
       if (centerReadoutMode === 'rpm') return `${Math.round(rpm)}`;
       if (centerReadoutMode === 'gear') return `${currentGear}·M${manualGearIndex + 1}`;
       if (centerReadoutMode === 'boost') return `${loadPct}%`;
@@ -1646,16 +1735,29 @@
 
     function updateBenzPanels(clampedSpeed, isSteering) {
       const loadPct = Math.round(Math.max(0, Math.min(100, boostPressure * 100)));
+      const gForce = (Math.abs(smoothSteer) * 0.65 + (loadPct / 100) * 0.45).toFixed(1);
+      const pitchDeg = Math.round((smoothGas - smoothBrake) * 12);
+      const rollDeg = Math.round(smoothSteer * 16);
+
       benzIndivBoost.textContent = `${loadPct}%`;
       benzIndivBat.textContent = bleBatteryPct !== null ? `${bleBatteryPct}%` : '--%';
       benzIndivCap.textContent = `CAP ${getActiveGearCap()}%`;
 
+      benzSportG.textContent = `${gForce}G`;
+      benzSportBoost.textContent = `${loadPct}%`;
+
+      benzOffroadPitch.textContent = `${pitchDeg >= 0 ? '+' : ''}${pitchDeg}°`;
+      benzOffroadRoll.textContent = `${rollDeg >= 0 ? '+' : ''}${rollDeg}°`;
+
       if (cruiseActive) {
         benzAssistState.textContent = `CRUISE ${cruiseSpeed}%`;
+        benzAssistFollow.textContent = 'DIST: 2 BARS';
       } else if (isSteering) {
         benzAssistState.textContent = smoothSteer < 0 ? 'LANE ◀' : 'LANE ▶';
+        benzAssistFollow.textContent = 'STEER ACTIVE';
       } else {
         benzAssistState.textContent = clampedSpeed > 2 ? 'ACTIVE' : 'STANDBY';
+        benzAssistFollow.textContent = 'DIST: AUTO';
       }
 
       if (smoothSteer < -0.22) benzNavArrow.textContent = '↖';
@@ -1664,7 +1766,7 @@
 
       const distMiles = Math.max(0.1, (0.4 - (clampedSpeed / 100) * 0.3)).toFixed(1);
       benzNavDist.textContent = `${distMiles} mi`;
-      benzNavEta.textContent = clampedSpeed > 2 ? 'GUIDANCE LIVE · AHEAD' : 'ROUTE READY · STANDBY';
+      benzNavEta.textContent = clampedSpeed > 2 ? '3D GUIDANCE LIVE · AHEAD' : 'ROUTE READY · STANDBY';
     }
 
     function updateTelltales(atRedline, isBraking, isReverse, isBoosting, isSteering, isShifting) {
@@ -1969,7 +2071,7 @@
       const benzLeftDeg = -120 + (clampedSpeed / 100) * 240;
       const benzRightDeg = -120 + (rpmPct / 100) * 240;
       benzLeftNeedle.setAttribute('transform', `rotate(${benzLeftDeg.toFixed(1)} 72 96)`);
-      benzRightNeedle.setAttribute('transform', `rotate(${benzRightDeg.toFixed(1)} 388 96)`);
+      benzRightNeedle.setAttribute('transform', `rotate(${benzRightDeg.toFixed(1)} 404 96)`);
       benzSpeedVal.textContent = `${clampedSpeed}%`;
       benzRpmVal.textContent = (roundedRpm / 1000).toFixed(1);
 
