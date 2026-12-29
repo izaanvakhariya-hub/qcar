@@ -281,7 +281,6 @@
       display: none !important;
     }
 
-    /* Mercedes MBUX Daylight Navigation Display (matches reference screenshot) */
     .mbux-fullscreen-nav {
       display: none;
       position: relative;
@@ -1853,7 +1852,6 @@
     let redlineBounceTimer = 0, lastRedlineBleep = 0, lastAutoShiftMs = 0, lastBurbleMs = 0, lastFlutterMs = 0;
     let centerReadoutMode = 'output', benzMode = 'classic';
 
-    // Scaled replica map, throttle recorder & dead-reckoning distance state (no phone GPS)
     let mapScale = 0.65;
     let approxMeters = 0;
     let throttleSamples = 0;
@@ -2670,37 +2668,12 @@
       });
     }
 
-    const menuModal = document.getElementById('menuModal');
-    const openMenuBtn = document.getElementById('openMenuBtn');
-    const closeMenuBtn = document.getElementById('closeMenuBtn');
-
-    function openMenusModal() {
-      if (!menuModal) return;
-      renderKeybindEditor();
-      menuModal.style.display = 'flex';
-      menuModal.classList.add('open');
-      menuModal.setAttribute('aria-hidden', 'false');
-    }
-
-    function closeMenusModal() {
-      if (!menuModal) return;
-      listeningAction = null;
-      menuModal.style.display = 'none';
-      menuModal.classList.remove('open');
-      menuModal.setAttribute('aria-hidden', 'true');
-    }
-
-    if (openMenuBtn) openMenuBtn.addEventListener('click', openMenusModal);
-    if (closeMenuBtn) closeMenuBtn.addEventListener('click', closeMenusModal);
-    if (menuModal) {
-      menuModal.addEventListener('click', e => {
-        if (e.target === menuModal) closeMenusModal();
-      });
-    }
-
     window.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && menuModal?.classList.contains('open')) {
-        closeMenusModal();
+      const modal = document.getElementById('menuModal');
+      if (e.key === 'Escape' && modal?.classList.contains('open')) {
+        modal.style.setProperty('display', 'none', 'important');
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
         return;
       }
       if (listeningAction) { e.preventDefault(); keybinds[listeningAction] = e.code; listeningAction = null; renderKeybindEditor(); return; }
@@ -2734,4 +2707,15 @@
 
     document.getElementById('layoutSelect').onchange = e => { setClusterLayout(e.target.value); };
     document.getElementById('toggleCenterWidget').onchange = e => { document.getElementById('widgetCenterGear').classList.toggle('widget-hidden', !e.target.checked); };
-    document.getElementById('toggleBoostWidget').onchange = e => { document.getElementById
+    document.getElementById('toggleBoostWidget').onchange = e => { document.getElementById('widgetBoostBar').classList.toggle('widget-hidden', !e.target.checked); };
+    document.getElementById('toggleBatteryWidget').onchange = e => { document.getElementById('pillBattery').classList.toggle('widget-hidden', !e.target.checked); };
+    document.getElementById('toggleCapWidget').onchange = e => { document.getElementById('pillCap').classList.toggle('widget-hidden', !e.target.checked); };
+    document.getElementById('toggleTripWidget').onchange = e => { document.getElementById('widgetTripCruise').classList.toggle('widget-hidden', !e.target.checked); };
+
+    document.getElementById('themeSelect').onchange = e => {
+      const theme = e.target.value;
+      document.body.dataset.theme = theme;
+      document.body.dataset.shape = THEME_DEFAULT_SHAPE[theme] || 'wing-angled';
+      applyThemeSignIcons();
+      if (THEME_DEFAULT_SOUND[theme]) setSoundProfile(THEME_DEFAULT_SOUND[theme]);
+      if (THEME_DEFAULT_LAYOUT[theme]) setClust
