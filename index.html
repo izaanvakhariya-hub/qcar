@@ -244,7 +244,6 @@
     body[data-shape="exotic-center"] .dash-box { border-radius: 28px; }
     body[data-shape="ev-horizon"] .dash-box { border-radius: 22px; }
 
-    /* Mobile wrapped switcher bar for all Mercedes MBUX cluster views */
     .mbux-mobile-bar {
       display: none;
       flex-wrap: wrap;
@@ -279,7 +278,6 @@
       border-color: #ef4444;
     }
 
-    /* Full-Screen MBUX Navigation Cluster Overlay */
     body[data-layout="benz-cockpit"][data-benz-mode="navigation"] .benz-cockpit-wrap svg,
     body[data-layout="benz-cockpit"][data-benz-mode="navigation"] .benz-cockpit-overlay {
       display: none !important;
@@ -364,7 +362,6 @@
       letter-spacing: 0.05em;
     }
 
-    /* Telltales rendered INSIDE the cluster center display */
     .cluster-telltales-inside {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -487,7 +484,6 @@
       letter-spacing: 0.04em;
     }
 
-    /* Realistic Widescreen MBUX Cockpit Overlay */
     .benz-cockpit-overlay {
       position: absolute;
       inset: 0;
@@ -590,7 +586,6 @@
       background: rgba(10, 12, 18, 0.88);
     }
 
-    /* Mercedes MBUX mode-specific visuals */
     .mbux-top-strip {
       display: flex;
       align-items: center;
@@ -687,7 +682,6 @@
       border-top: 1px dashed rgba(125, 211, 252, 0.22);
     }
 
-    /* Live Google Maps Route Controls Card */
     .live-nav-card {
       display: none;
       margin-top: 0.6rem;
@@ -901,7 +895,7 @@
       align-items: center;
       justify-content: center;
       padding: 1rem;
-      z-index: 999;
+      z-index: 9999;
     }
     .modal-backdrop.open {
       display: flex !important;
@@ -1048,7 +1042,6 @@
           <button type="button" class="mbux-mode-chip" data-benz-mode="individual">Individual</button>
         </div>
 
-        <!-- Full-screen map view inside the Mercedes cluster when Navigation mode is active -->
         <div id="mbuxFullScreenNav" class="mbux-fullscreen-nav">
           <iframe
             id="clusterGoogleMapFrame"
@@ -1260,7 +1253,6 @@
         <button type="button" id="cruiseBtn" class="cruise-btn">Cruise: OFF (✕)</button>
       </div>
 
-      <!-- Route controls card (map displays full-screen inside Mercedes Navigation cluster) -->
       <div id="liveNavCard" class="live-nav-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
           <strong style="font-size:0.8rem; color:#38bdf8;">LIVE GOOGLE MAPS NAVIGATION</strong>
@@ -2522,6 +2514,7 @@
     function openMenusModal() {
       if (!menuModal) return;
       renderKeybindEditor();
+      menuModal.style.display = 'flex';
       menuModal.classList.add('open');
       menuModal.setAttribute('aria-hidden', 'false');
     }
@@ -2529,6 +2522,7 @@
     function closeMenusModal() {
       if (!menuModal) return;
       listeningAction = null;
+      menuModal.style.display = 'none';
       menuModal.classList.remove('open');
       menuModal.setAttribute('aria-hidden', 'true');
     }
@@ -2603,7 +2597,6 @@
     document.getElementById('hornPitchSelect').onchange = e => { hornTone = e.target.value; };
     document.getElementById('deadzoneRange').oninput = e => { stickDeadzone = Number(e.target.value); document.getElementById('deadzoneVal').textContent = stickDeadzone.toFixed(2); };
 
-    // Live Google Maps Navigation routing (full-screen inside Mercedes Navigation cluster)
     const navFromInput = document.getElementById('navFromInput');
     const navToInput = document.getElementById('navToInput');
     const navSwapBtn = document.getElementById('navSwapBtn');
@@ -2627,4 +2620,87 @@
       if (googleMapFrame) googleMapFrame.src = embedUrl;
       navOpenAppLink.href = `https://www.google.com/maps/dir/?api=1&origin=${encFrom}&destination=${encTo}&travelmode=driving`;
 
-      if (benzNavStreet) benzNavStreet.textContent = to.toUp
+      if (benzNavStreet) benzNavStreet.textContent = to.toUpperCase().slice(0, 22);
+      navGpsStatus.textContent = 'Route loaded';
+    }
+
+    navGoBtn.addEventListener('click', updateGoogleMapRoute);
+    navSwapBtn.addEventListener('click', () => {
+      const tmp = navFromInput.value;
+      navFromInput.value = navToInput.value;
+      navToInput.value = tmp;
+      updateGoogleMapRoute();
+    });
+
+    navUseGpsBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        navGpsStatus.textContent = 'GPS unavailable';
+        return;
+      }
+      navGpsStatus.textContent = 'Finding GPS...';
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const { latitude, longitude } = pos.coords;
+          navFromInput.value = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+          navGpsStatus.textContent = 'GPS locked';
+          updateGoogleMapRoute();
+        },
+        () => { navGpsStatus.textContent = 'GPS denied'; },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    applyThemeSignIcons();
+    updateShiftUI();
+    updateTelltales(false, false, false, false, false, false);
+  </script>
+
+  <script>
+    (function () {
+      const modal = document.getElementById('menuModal');
+      const openBtn = document.getElementById('openMenuBtn');
+      const closeBtn = document.getElementById('closeMenuBtn');
+
+      function forceOpenMenu(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        if (!modal) return;
+        if (typeof renderKeybindEditor === 'function') {
+          try { renderKeybindEditor(); } catch (_) {}
+        }
+        modal.style.display = 'flex';
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+
+      function forceCloseMenu(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        if (!modal) return;
+        if (typeof listeningAction !== 'undefined') listeningAction = null;
+        modal.style.display = 'none';
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+
+      if (openBtn) {
+        openBtn.onclick = forceOpenMenu;
+        openBtn.addEventListener('click', forceOpenMenu, true);
+      }
+      if (closeBtn) {
+        closeBtn.onclick = forceCloseMenu;
+        closeBtn.addEventListener('click', forceCloseMenu, true);
+      }
+      if (modal) {
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) forceCloseMenu(e);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
