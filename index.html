@@ -20,7 +20,6 @@
       --cluster-bg: #060911;
       --cluster-border: #334155;
       --cluster-screen: #050811;
-      --cluster-rim: #0b1120;
       --cluster-glow: rgba(56, 189, 248, 0.25);
       --cluster-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
@@ -88,7 +87,6 @@
     .status { color: var(--ok); font-weight: 700; margin: 0.42rem 0 0.08rem; font-size: 0.88rem; }
     .gp-status { color: var(--text-muted); font-size: 0.75rem; margin-bottom: 0.3rem; }
 
-    /* Cluster & MBUX Screen */
     .dash-box {
       background: var(--cluster-bg);
       border: 2px solid var(--cluster-border);
@@ -148,9 +146,7 @@
       justify-items: center;
     }
 
-    .gauges-row.layout-center {
-      grid-template-columns: 1fr;
-    }
+    .gauges-row.layout-center { grid-template-columns: 1fr; }
 
     .gauges-row.layout-audi .gauge-wrap {
       border-radius: 18px;
@@ -213,21 +209,15 @@
     .strip-item span { color: var(--text-muted); margin-right: 0.25rem; }
     .strip-item strong { color: var(--text-main); }
 
-    /* MBUX Navigation View */
-    .mbux-panel {
-      display: none;
-      text-align: left;
-    }
-
-    .mbux-panel.active {
-      display: block;
-    }
+    .mbux-panel { display: none; text-align: left; }
+    .mbux-panel.active { display: block; }
 
     .mbux-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.75rem;
+      gap: 0.4rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       margin-bottom: 0.4rem;
     }
@@ -243,28 +233,85 @@
     #mbuxCanvas {
       display: block;
       width: 100%;
-      height: 168px;
+      height: 184px;
+    }
+
+    .mbux-hud-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .mbux-speed-pill {
+      background: rgba(9, 14, 24, 0.88);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 4px 10px;
+      text-align: center;
+    }
+
+    .mbux-speed-pill strong {
+      display: block;
+      font-size: 1.05rem;
+      line-height: 1.05;
+      color: #f8fafc;
+    }
+
+    .mbux-speed-pill span {
+      font-size: 0.62rem;
+      color: #94a3b8;
+      letter-spacing: 0.05em;
+    }
+
+    .speed-limit-sign {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 3px solid #dc2626;
+      border-radius: 999px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .speed-limit-sign strong {
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .speed-limit-sign span {
+      font-size: 0.5rem;
+      line-height: 1;
+      margin-top: 1px;
     }
 
     .mbux-telemetry {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.4rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.35rem;
       margin-top: 0.45rem;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
     }
 
     .mbux-stat {
       background: #0b1120;
       border: 1px solid #1e293b;
       border-radius: 8px;
-      padding: 0.38rem 0.5rem;
+      padding: 0.34rem 0.45rem;
     }
 
-    .mbux-stat span { display: block; color: var(--text-muted); font-size: 0.64rem; }
-    .mbux-stat strong { font-size: 0.84rem; color: var(--text-main); }
+    .mbux-stat span { display: block; color: var(--text-muted); font-size: 0.6rem; }
+    .mbux-stat strong { font-size: 0.8rem; color: var(--text-main); }
 
-    /* Shifter & Controls */
     .shifter-row, .shift-mode-row {
       display: flex;
       justify-content: center;
@@ -312,7 +359,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Menu Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -364,7 +410,7 @@
 
     <div class="dash-box">
       <div class="cluster-top">
-        <span id="themeBadge">M G80 · LIVE COCKPIT</span>
+        <span id="themeBadge">M G80 · BMW</span>
         <div class="view-tabs">
           <button type="button" id="tabCluster" class="view-tab active">Cluster</button>
           <button type="button" id="tabNav" class="view-tab">MBUX Nav</button>
@@ -405,21 +451,35 @@
         <div class="cluster-strip">
           <div class="strip-item"><span>GEAR</span><strong id="gearVal">D · M1</strong></div>
           <div class="strip-item"><span>MODE</span><strong id="shiftModeLbl">AUTO</strong></div>
-          <div class="strip-item"><span>DIST</span><strong id="distVal">0.00 m</strong></div>
+          <div class="strip-item"><span>SPEED</span><strong id="clusterMphVal">0 mph</strong></div>
         </div>
       </div>
 
       <div id="mbuxView" class="cluster-stage mbux-panel">
         <div class="mbux-header">
-          <span>MBUX Grid Replica (Dead-Reckoned)</span>
-          <button type="button" id="resetNavBtn" class="mini-btn" style="padding:0.2rem 0.5rem; margin:0;">Reset Map</button>
+          <span id="roadContextLbl">M61 Motorway · Clear</span>
+          <div>
+            <button type="button" id="toggleCongestionBtn" class="mini-btn" style="padding:0.2rem 0.48rem; margin:0 0.2rem 0 0;">Jam: AUTO</button>
+            <button type="button" id="resetNavBtn" class="mini-btn" style="padding:0.2rem 0.48rem; margin:0;">Reset</button>
+          </div>
         </div>
         <div class="mbux-map-wrap">
-          <canvas id="mbuxCanvas" width="460" height="168"></canvas>
+          <canvas id="mbuxCanvas" width="460" height="184"></canvas>
+          <div class="mbux-hud-top">
+            <div class="mbux-speed-pill">
+              <strong id="mbuxMphVal">0</strong>
+              <span>MPH</span>
+            </div>
+            <div id="motorwayLimitBadge" class="speed-limit-sign">
+              <strong id="motorwayLimitNum">70</strong>
+              <span>MPH</span>
+            </div>
+          </div>
         </div>
         <div class="mbux-telemetry">
           <div class="mbux-stat"><span>THROTTLE</span><strong id="throttleStat">0%</strong></div>
-          <div class="mbux-stat"><span>EST. DISTANCE</span><strong id="estDistStat">0.0 m</strong></div>
+          <div class="mbux-stat"><span>TRAFFIC</span><strong id="trafficStat">FLOWING</strong></div>
+          <div class="mbux-stat"><span>DISTANCE</span><strong id="estDistStat">0.0 m</strong></div>
           <div class="mbux-stat"><span>HEADING</span><strong id="headingStat">0°</strong></div>
         </div>
       </div>
@@ -629,15 +689,49 @@
     const MIN_RPM = 850, MAX_RPM = 7400;
     const ARC_LEN = 292;
 
+    // Fake street & motorway definitions in world meters
+    const MOTORWAYS = [
+      { code: 'M61', x: -110, vertical: true,  congestionStart: -90, congestionEnd: 65,  limit: 40 },
+      { code: 'M60', y: -85,  vertical: false, congestionStart: 20,  congestionEnd: 170, limit: 50 }
+    ];
+    const LOCAL_STREETS = [
+      { name: 'Chorley New Rd', y: 35,  vertical: false },
+      { name: 'Market St',      y: 120, vertical: false },
+      { name: 'Bury Rd',        x: 65,  vertical: true },
+      { name: 'Station Rd',     x: 155, vertical: true }
+    ];
+    // Planned route waypoints (world meters)
+    const ROUTE_WAYPOINTS = [
+      { x: 0,    y: 110 },
+      { x: -55,  y: 70 },
+      { x: -110, y: 20 },
+      { x: -110, y: -85 },
+      { x: 65,   y: -85 }
+    ];
+
+    // Simulated traffic vehicles along motorways & streets
+    const trafficCars = Array.from({ length: 14 }, (_, idx) => {
+      const onMotorway = idx < 8;
+      const road = onMotorway ? MOTORWAYS[idx % MOTORWAYS.length] : LOCAL_STREETS[idx % LOCAL_STREETS.length];
+      const dir = idx % 2 === 0 ? 1 : -1;
+      return {
+        onMotorway,
+        road,
+        dir,
+        pos: ((idx * 47) % 320) - 160,
+        laneOffset: (idx % 2 === 0 ? -4.5 : 4.5)
+      };
+    });
+
     let writeChar = null, lightsOn = true, maxSpeed = 80;
     let currentGear = 'D', manualShift = false, manualGearIndex = 0;
     let parkingBrake = false, cruiseActive = false, cruiseSpeed = 0;
     let coastSpeed = 0, currentRpm = MIN_RPM, totalMeters = 0;
     let soundEnabled = false, soundStyle = 'm4', hornStyle = 'dual';
     let deadzone = 0.25, currentTheme = 'g80', currentLayout = 'bmw';
+    let congestionMode = 'auto'; // 'auto', 'force40', 'force50', 'clear'
 
-    // Dead-reckoned street grid state for MBUX Nav
-    let navX = 0, navY = 0, navHeading = 0;
+    let navX = 0, navY = 110, navHeading = -0.5;
     const trail = [];
 
     let audioCtx = null, mainOsc = null, subOsc = null, masterGain = null, customAudioEl = null, customSource = null;
@@ -658,8 +752,12 @@
     const rpmVal = document.getElementById('rpmVal');
     const gearVal = document.getElementById('gearVal');
     const shiftModeLbl = document.getElementById('shiftModeLbl');
-    const distVal = document.getElementById('distVal');
+    const clusterMphVal = document.getElementById('clusterMphVal');
+    const mbuxMphVal = document.getElementById('mbuxMphVal');
+    const motorwayLimitNum = document.getElementById('motorwayLimitNum');
+    const roadContextLbl = document.getElementById('roadContextLbl');
     const throttleStat = document.getElementById('throttleStat');
+    const trafficStat = document.getElementById('trafficStat');
     const estDistStat = document.getElementById('estDistStat');
     const headingStat = document.getElementById('headingStat');
     const rpmArc = document.getElementById('rpmArc');
@@ -734,10 +832,17 @@
       document.getElementById('mbuxView').classList.add('active');
     });
 
+    document.getElementById('toggleCongestionBtn').addEventListener('click', () => {
+      const order = ['auto', 'force40', 'force50', 'clear'];
+      const labels = { auto: 'Jam: AUTO', force40: 'Jam: 40', force50: 'Jam: 50', clear: 'Jam: OFF' };
+      congestionMode = order[(order.indexOf(congestionMode) + 1) % order.length];
+      document.getElementById('toggleCongestionBtn').textContent = labels[congestionMode];
+    });
+
     document.getElementById('resetNavBtn').addEventListener('click', () => {
-      navX = 0; navY = 0; navHeading = 0; totalMeters = 0;
+      navX = 0; navY = 110; navHeading = -0.5; totalMeters = 0;
       trail.length = 0;
-      log('MBUX dead-reckoned map reset');
+      log('MBUX route & map reset');
     });
 
     function getCap() {
@@ -958,40 +1063,122 @@
       return aesEcb.encrypt(raw);
     }
 
-    function drawMbuxMap(throttlePct) {
+    function getMotorwayState() {
+      let nearMotorway = null;
+      for (const mw of MOTORWAYS) {
+        const dist = mw.vertical ? Math.abs(navX - mw.x) : Math.abs(navY - mw.y);
+        if (dist < 42) {
+          nearMotorway = mw;
+          break;
+        }
+      }
+
+      let congested = false;
+      let limit = 70;
+
+      if (congestionMode === 'force40') {
+        congested = true;
+        limit = 40;
+      } else if (congestionMode === 'force50') {
+        congested = true;
+        limit = 50;
+      } else if (congestionMode === 'clear') {
+        congested = false;
+        limit = 70;
+      } else if (nearMotorway) {
+        const coord = nearMotorway.vertical ? navY : navX;
+        congested = coord >= nearMotorway.congestionStart && coord <= nearMotorway.congestionEnd;
+        limit = congested ? nearMotorway.limit : 70;
+      }
+
+      return { nearMotorway, congested, limit };
+    }
+
+    function drawMbuxMap(throttlePct, mphVal, dt) {
       const w = mbuxCanvas.width;
       const h = mbuxCanvas.height;
       const cx = w / 2;
       const cy = h / 2;
-      const blockSize = 46;
-      const scale = 2.2;
+      const scale = 1.65;
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#38bdf8';
+      const accent2 = getComputedStyle(document.documentElement).getPropertyValue('--accent-2').trim() || '#ef4444';
 
       mbuxCtx.clearRect(0, 0, w, h);
       mbuxCtx.fillStyle = '#070d17';
       mbuxCtx.fillRect(0, 0, w, h);
 
-      // Scaled street grid offset by dead-reckoned position
-      const offX = ((-navX * scale) % blockSize + blockSize) % blockSize;
-      const offY = ((-navY * scale) % blockSize + blockSize) % blockSize;
-
+      // Local fake streets
       mbuxCtx.strokeStyle = '#1e293b';
-      mbuxCtx.lineWidth = 2;
-      for (let x = offX - blockSize; x <= w + blockSize; x += blockSize) {
+      mbuxCtx.lineWidth = 4;
+      LOCAL_STREETS.forEach(st => {
         mbuxCtx.beginPath();
-        mbuxCtx.moveTo(x, 0);
-        mbuxCtx.lineTo(x, h);
+        if (st.vertical) {
+          const sx = cx + (st.x - navX) * scale;
+          mbuxCtx.moveTo(sx, 0);
+          mbuxCtx.lineTo(sx, h);
+        } else {
+          const sy = cy + (st.y - navY) * scale;
+          mbuxCtx.moveTo(0, sy);
+          mbuxCtx.lineTo(w, sy);
+        }
         mbuxCtx.stroke();
-      }
-      for (let y = offY - blockSize; y <= h + blockSize; y += blockSize) {
-        mbuxCtx.beginPath();
-        mbuxCtx.moveTo(0, y);
-        mbuxCtx.lineTo(w, y);
-        mbuxCtx.stroke();
-      }
+      });
 
-      // Breadcrumb trail
+      // Motorways + congestion zones
+      MOTORWAYS.forEach(mw => {
+        mbuxCtx.strokeStyle = '#334155';
+        mbuxCtx.lineWidth = 8;
+        mbuxCtx.beginPath();
+        if (mw.vertical) {
+          const sx = cx + (mw.x - navX) * scale;
+          mbuxCtx.moveTo(sx, 0);
+          mbuxCtx.lineTo(sx, h);
+        } else {
+          const sy = cy + (mw.y - navY) * scale;
+          mbuxCtx.moveTo(0, sy);
+          mbuxCtx.lineTo(w, sy);
+        }
+        mbuxCtx.stroke();
+
+        // Congestion segment highlight
+        if (congestionMode !== 'clear') {
+          mbuxCtx.strokeStyle = '#f59e0b';
+          mbuxCtx.lineWidth = 8;
+          mbuxCtx.beginPath();
+          if (mw.vertical) {
+            const sx = cx + (mw.x - navX) * scale;
+            const y1 = cy + (mw.congestionStart - navY) * scale;
+            const y2 = cy + (mw.congestionEnd - navY) * scale;
+            mbuxCtx.moveTo(sx, y1);
+            mbuxCtx.lineTo(sx, y2);
+          } else {
+            const sy = cy + (mw.y - navY) * scale;
+            const x1 = cx + (mw.congestionStart - navX) * scale;
+            const x2 = cx + (mw.congestionEnd - navX) * scale;
+            mbuxCtx.moveTo(x1, sy);
+            mbuxCtx.lineTo(x2, sy);
+          }
+          mbuxCtx.stroke();
+        }
+      });
+
+      // Active route polyline
+      mbuxCtx.strokeStyle = accent;
+      mbuxCtx.lineWidth = 3.5;
+      mbuxCtx.setLineDash([7, 4]);
+      mbuxCtx.beginPath();
+      ROUTE_WAYPOINTS.forEach((wp, i) => {
+        const sx = cx + (wp.x - navX) * scale;
+        const sy = cy + (wp.y - navY) * scale;
+        if (i === 0) mbuxCtx.moveTo(sx, sy);
+        else mbuxCtx.lineTo(sx, sy);
+      });
+      mbuxCtx.stroke();
+      mbuxCtx.setLineDash([]);
+
+      // Driven trail
       if (trail.length > 1) {
-        mbuxCtx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#38bdf8';
+        mbuxCtx.strokeStyle = '#22c55e';
         mbuxCtx.lineWidth = 2;
         mbuxCtx.beginPath();
         trail.forEach((pt, idx) => {
@@ -1003,11 +1190,29 @@
         mbuxCtx.stroke();
       }
 
-      // Vehicle marker
+      // Move & draw simulated traffic
+      trafficCars.forEach(car => {
+        const inJam = congestionMode === 'force40' || congestionMode === 'force50' ||
+          (congestionMode !== 'clear' && car.onMotorway && car.pos >= car.road.congestionStart && car.pos <= car.road.congestionEnd);
+        const speed = inJam ? 6 : (car.onMotorway ? 24 : 13);
+        car.pos += car.dir * speed * dt;
+        if (car.pos > 180) car.pos = -180;
+        if (car.pos < -180) car.pos = 180;
+
+        const wx = car.road.vertical ? car.road.x + car.laneOffset : car.pos;
+        const wy = car.road.vertical ? car.pos : car.road.y + car.laneOffset;
+        const sx = cx + (wx - navX) * scale;
+        const sy = cy + (wy - navY) * scale;
+
+        mbuxCtx.fillStyle = inJam ? '#f97316' : '#facc15';
+        mbuxCtx.fillRect(sx - 3, sy - 3, 6, 6);
+      });
+
+      // Player car marker
       mbuxCtx.save();
       mbuxCtx.translate(cx, cy);
       mbuxCtx.rotate(navHeading);
-      mbuxCtx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent-2').trim() || '#ef4444';
+      mbuxCtx.fillStyle = accent2;
       mbuxCtx.beginPath();
       mbuxCtx.moveTo(0, -10);
       mbuxCtx.lineTo(7, 8);
@@ -1017,11 +1222,20 @@
       mbuxCtx.fill();
       mbuxCtx.restore();
 
+      const mwState = getMotorwayState();
+      motorwayLimitNum.textContent = String(mwState.limit);
+      roadContextLbl.textContent = mwState.nearMotorway
+        ? `${mwState.nearMotorway.code} Motorway · ${mwState.congested ? 'Congestion' : 'Free Flow'}`
+        : 'Local Grid · Route Active';
+      trafficStat.textContent = mwState.congested ? `JAM (${mwState.limit})` : 'FLOWING';
+      trafficStat.style.color = mwState.congested ? '#f59e0b' : '#4ade80';
+
+      mbuxMphVal.textContent = String(mphVal);
+      clusterMphVal.textContent = `${mphVal} mph`;
       throttleStat.textContent = `${throttlePct}%`;
       estDistStat.textContent = `${totalMeters.toFixed(1)} m`;
       const deg = ((Math.round((navHeading * 180) / Math.PI) % 360) + 360) % 360;
       headingStat.textContent = `${deg}°`;
-      distVal.textContent = `${totalMeters.toFixed(2)} m`;
     }
 
     const DT = 0.03;
@@ -1075,18 +1289,17 @@
       currentRpm += (targetRpm - currentRpm) * 0.12;
 
       const outPct = Math.round(coastSpeed);
+      const mphVal = Math.round((coastSpeed / 100) * 75);
       outputVal.textContent = `${outPct}%`;
       rpmVal.textContent = `${Math.round(currentRpm)}`;
 
-      // Update SVG arcs and RPM needle
       const rpmRatio = Math.max(0, Math.min(1, (currentRpm - MIN_RPM) / (MAX_RPM - MIN_RPM)));
       const outRatio = Math.max(0, Math.min(1, outPct / 100));
       rpmArc.style.strokeDashoffset = String(ARC_LEN * (1 - rpmRatio));
       outArc.style.strokeDashoffset = String(ARC_LEN * (1 - outRatio));
       rpmNeedleGroup.setAttribute('transform', `rotate(${-135 + rpmRatio * 270} 80 80)`);
 
-      // Dead-reckoned movement & distance
-      const signedVel = (back ? -1 : (fwd ? 1 : 0)) * (coastSpeed / 100) * 4.5;
+      const signedVel = (back ? -1 : (fwd ? 1 : 0)) * (coastSpeed / 100) * 14;
       if (Math.abs(signedVel) > 0.02) {
         if (Math.abs(steer) > deadzone * 0.6) {
           navHeading += steer * 1.9 * DT * (back ? -1 : 1);
@@ -1097,12 +1310,11 @@
         navY += dy;
         totalMeters += Math.hypot(dx, dy);
         trail.push({ x: navX, y: navY });
-        if (trail.length > 140) trail.shift();
+        if (trail.length > 160) trail.shift();
       }
 
-      drawMbuxMap(Math.round(gas * 100));
+      drawMbuxMap(Math.round(gas * 100), mphVal, DT);
 
-      // Audio synthesis / custom playback rate
       if (soundEnabled) {
         if (soundStyle === 'custom' && customAudioEl) {
           customAudioEl.playbackRate = 0.75 + rpmRatio * 1.15;
@@ -1124,7 +1336,7 @@
 
     applyThemeAndLayout();
     updateGearUI();
-    drawMbuxMap(0);
+    drawMbuxMap(0, 0, DT);
   </script>
 </body>
 </html>
