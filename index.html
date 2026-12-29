@@ -279,6 +279,91 @@
       border-color: #ef4444;
     }
 
+    /* Full-Screen MBUX Navigation Cluster Overlay */
+    body[data-layout="benz-cockpit"][data-benz-mode="navigation"] .benz-cockpit-wrap svg,
+    body[data-layout="benz-cockpit"][data-benz-mode="navigation"] .benz-cockpit-overlay {
+      display: none !important;
+    }
+
+    .mbux-fullscreen-nav {
+      display: none;
+      position: relative;
+      width: 100%;
+      height: 225px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: #0b1220;
+    }
+
+    body[data-layout="benz-cockpit"][data-benz-mode="navigation"] .mbux-fullscreen-nav {
+      display: block;
+    }
+
+    .mbux-fullscreen-nav iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .mbux-hud-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.32rem 0.65rem;
+      background: linear-gradient(180deg, rgba(4, 8, 18, 0.88) 0%, rgba(4, 8, 18, 0.45) 70%, transparent 100%);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .mbux-hud-speed {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #f8fafc;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+      line-height: 1;
+    }
+
+    .mbux-hud-sub {
+      font-size: 0.56rem;
+      font-weight: 700;
+      color: #93c5fd;
+      letter-spacing: 0.04em;
+    }
+
+    .mbux-hud-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.28rem 0.65rem;
+      background: linear-gradient(0deg, rgba(4, 8, 18, 0.92) 0%, rgba(4, 8, 18, 0.65) 75%, transparent 100%);
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .mbux-hud-ready {
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      background: rgba(20, 83, 45, 0.45);
+      padding: 0.08rem 0.34rem;
+      border-radius: 4px;
+      font-size: 0.56rem;
+      letter-spacing: 0.05em;
+    }
+
     /* Telltales rendered INSIDE the cluster center display */
     .cluster-telltales-inside {
       display: grid;
@@ -602,7 +687,7 @@
       border-top: 1px dashed rgba(125, 211, 252, 0.22);
     }
 
-    /* Live Google Maps Navigation Card */
+    /* Live Google Maps Route Controls Card */
     .live-nav-card {
       display: none;
       margin-top: 0.6rem;
@@ -615,6 +700,9 @@
     body[data-layout="benz-cockpit"][data-benz-mode="navigation"] .live-nav-card,
     .live-nav-card.force-open {
       display: block;
+    }
+    body[data-layout="benz-cockpit"][data-benz-mode="navigation"] .live-nav-card .nav-map-frame {
+      display: none;
     }
     .nav-inputs-row {
       display: grid;
@@ -633,7 +721,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.3rem;
-      margin-bottom: 0.45rem;
+      margin-bottom: 0.25rem;
     }
     .nav-map-frame {
       width: 100%;
@@ -641,6 +729,7 @@
       border: 0;
       border-radius: 10px;
       background: #0b1220;
+      margin-top: 0.3rem;
     }
 
     .center-main-val {
@@ -822,6 +911,7 @@
       .benz-dial-readout { margin-top: 0.75rem; }
       .gauge-wrap { width: 138px; height: 92px; }
       .cluster-center { min-width: 106px; max-width: 126px; }
+      .mbux-fullscreen-nav { height: 205px; }
       .nav-map-frame { height: 210px; }
     }
   </style>
@@ -936,6 +1026,39 @@
           <button type="button" class="mbux-mode-chip" data-benz-mode="individual">Individual</button>
         </div>
 
+        <!-- Full-screen map view inside the Mercedes cluster when Navigation mode is active -->
+        <div id="mbuxFullScreenNav" class="mbux-fullscreen-nav">
+          <iframe
+            id="clusterGoogleMapFrame"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://maps.google.com/maps?saddr=Farnworth%2C%20Bolton%2C%20UK&daddr=Manchester%2C%20UK&dirflg=d&t=m&ie=UTF8&output=embed">
+          </iframe>
+
+          <div class="mbux-hud-top">
+            <div>
+              <div id="hudSpeedVal" class="mbux-hud-speed">0%</div>
+              <div class="mbux-hud-sub">OUTPUT</div>
+            </div>
+            <div style="text-align:center;">
+              <div id="hudRpmVal" class="mbux-hud-speed" style="font-size:0.95rem;">850</div>
+              <div class="mbux-hud-sub">RPM · NAVIGATION</div>
+            </div>
+            <div style="text-align:right;">
+              <div id="hudGearBadge" class="mbux-hud-speed" style="color:#38bdf8;">D</div>
+              <div id="hudShiftSub" class="mbux-hud-sub">M1 · AUTO</div>
+            </div>
+          </div>
+
+          <div class="mbux-hud-bottom">
+            <span id="hudFuelText">FUEL · 1/2</span>
+            <span id="hudReadyBadge" class="mbux-hud-ready">READY</span>
+            <span id="hudPbText" style="color:#f87171;">PB: OFF</span>
+            <span id="hudTempText">19°C</span>
+          </div>
+        </div>
+
         <svg viewBox="0 0 476 196">
           <defs>
             <linearGradient id="benzScreenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -1004,7 +1127,7 @@
                 <span id="benzNavStreet">MANCHESTER, UK</span>
                 <span id="benzNavDist">0.4 mi</span>
               </div>
-              <div class="mbux-nav-sub" id="benzNavEta">LIVE GOOGLE MAPS ACTIVE BELOW</div>
+              <div class="mbux-nav-sub" id="benzNavEta">FULL-SCREEN MAP ACTIVE</div>
             </div>
 
             <div class="mbux-extra-panel mbux-indiv-panel" id="benzIndivPanel">
@@ -1115,7 +1238,7 @@
         <button type="button" id="cruiseBtn" class="cruise-btn">Cruise: OFF (✕)</button>
       </div>
 
-      <!-- Live Google Maps Navigation Card (opens automatically in Mercedes Navigation mode) -->
+      <!-- Route controls card (map displays full-screen inside Mercedes Navigation cluster) -->
       <div id="liveNavCard" class="live-nav-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
           <strong style="font-size:0.8rem; color:#38bdf8;">LIVE GOOGLE MAPS NAVIGATION</strong>
@@ -1652,6 +1775,11 @@
     const benzSportBoost = document.getElementById('benzSportBoost');
     const benzOffroadPitch = document.getElementById('benzOffroadPitch');
     const benzOffroadRoll = document.getElementById('benzOffroadRoll');
+    const hudSpeedVal = document.getElementById('hudSpeedVal');
+    const hudRpmVal = document.getElementById('hudRpmVal');
+    const hudGearBadge = document.getElementById('hudGearBadge');
+    const hudShiftSub = document.getElementById('hudShiftSub');
+    const hudPbText = document.getElementById('hudPbText');
     const speedGaugeNum = document.getElementById('speedGaugeNum');
     const speedGaugeSub = document.getElementById('speedGaugeSub');
     const boostReadout = document.getElementById('boostReadout');
@@ -1829,7 +1957,7 @@
 
       const distMiles = Math.max(0.1, (0.4 - (clampedSpeed / 100) * 0.3)).toFixed(1);
       benzNavDist.textContent = `${distMiles} mi`;
-      benzNavEta.textContent = clampedSpeed > 2 ? 'LIVE GOOGLE MAPS ACTIVE BELOW' : 'ROUTE READY · STANDBY';
+      benzNavEta.textContent = clampedSpeed > 2 ? 'FULL-SCREEN MAP ACTIVE' : 'ROUTE READY · STANDBY';
     }
 
     function updateTelltales(atRedline, isBraking, isReverse, isBoosting, isSteering, isShifting) {
@@ -2053,6 +2181,8 @@
       gearCapPill.textContent = manualShift ? `M${manualGearIndex + 1} Cap: ${cap}%` : `AUTO M${manualGearIndex + 1} (${cap}%)`;
       const subText = `${currentGear} · M${manualGearIndex + 1} · ${manualShift ? 'MAN' : 'AUTO'}`;
       [clusterGearReadout, bmwSubText, audiSubText, benzSubText].forEach(el => { if (el) el.textContent = subText; });
+      if (hudGearBadge) hudGearBadge.textContent = currentGear;
+      if (hudShiftSub) hudShiftSub.textContent = `M${manualGearIndex + 1} · ${manualShift ? 'MAN' : 'AUTO'}`;
       if (centerReadoutMode === 'gear') {
         const gText = `${currentGear}·M${manualGearIndex + 1}`;
         [bmwGearText, audiCenterText, benzCenterText, clusterSpeedBig].forEach(el => { if (el) el.textContent = gText; });
@@ -2094,6 +2224,10 @@
       parkingBrake = !parkingBrake;
       pbBtn.textContent = parkingBrake ? 'PARK BRAKE: ON' : 'PARK BRAKE: OFF';
       pbBtn.classList.toggle('active', parkingBrake);
+      if (hudPbText) {
+        hudPbText.textContent = parkingBrake ? 'PB: ON' : 'PB: OFF';
+        hudPbText.style.color = parkingBrake ? '#ef4444' : '#94a3b8';
+      }
       if (parkingBrake && cruiseActive) { cruiseActive = false; updateCruiseUI(); }
     }
     pbBtn.onclick = toggleParkingBrake;
@@ -2137,6 +2271,9 @@
       benzRightNeedle.setAttribute('transform', `rotate(${benzRightDeg.toFixed(1)} 404 96)`);
       benzSpeedVal.textContent = `${clampedSpeed}%`;
       benzRpmVal.textContent = (roundedRpm / 1000).toFixed(1);
+
+      if (hudSpeedVal) hudSpeedVal.textContent = `${clampedSpeed}%`;
+      if (hudRpmVal) hudRpmVal.textContent = `${roundedRpm}`;
 
       [bmwGearText, audiCenterText, benzCenterText, clusterSpeedBig].forEach(el => { if (el) el.textContent = centerMain; });
 
@@ -2418,7 +2555,7 @@
     document.getElementById('hornPitchSelect').onchange = e => { hornTone = e.target.value; };
     document.getElementById('deadzoneRange').oninput = e => { stickDeadzone = Number(e.target.value); document.getElementById('deadzoneVal').textContent = stickDeadzone.toFixed(2); };
 
-    // Live Google Maps Navigation routing
+    // Live Google Maps Navigation routing (full-screen inside Mercedes Navigation cluster)
     const navFromInput = document.getElementById('navFromInput');
     const navToInput = document.getElementById('navToInput');
     const navSwapBtn = document.getElementById('navSwapBtn');
@@ -2427,6 +2564,7 @@
     const navGpsStatus = document.getElementById('navGpsStatus');
     const navOpenAppLink = document.getElementById('navOpenAppLink');
     const googleMapFrame = document.getElementById('googleMapFrame');
+    const clusterGoogleMapFrame = document.getElementById('clusterGoogleMapFrame');
 
     function updateGoogleMapRoute() {
       const from = (navFromInput.value || '').trim();
@@ -2435,8 +2573,10 @@
 
       const encFrom = encodeURIComponent(from);
       const encTo = encodeURIComponent(to);
+      const embedUrl = `https://maps.google.com/maps?saddr=${encFrom}&daddr=${encTo}&dirflg=d&t=m&ie=UTF8&output=embed`;
 
-      googleMapFrame.src = `https://maps.google.com/maps?saddr=${encFrom}&daddr=${encTo}&dirflg=d&t=m&ie=UTF8&output=embed`;
+      if (clusterGoogleMapFrame) clusterGoogleMapFrame.src = embedUrl;
+      if (googleMapFrame) googleMapFrame.src = embedUrl;
       navOpenAppLink.href = `https://www.google.com/maps/dir/?api=1&origin=${encFrom}&destination=${encTo}&travelmode=driving`;
 
       if (benzNavStreet) benzNavStreet.textContent = to.toUpperCase().slice(0, 22);
@@ -2462,16 +2602,4 @@
           const { latitude, longitude } = pos.coords;
           navFromInput.value = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
           navGpsStatus.textContent = 'GPS locked';
-          updateGoogleMapRoute();
-        },
-        () => { navGpsStatus.textContent = 'GPS denied'; },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    });
-
-    applyThemeSignIcons();
-    updateShiftUI();
-    updateTelltales(false, false, false, false, false, false);
-  </script>
-</body>
-</html>
+          updateGoo
