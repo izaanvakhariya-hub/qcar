@@ -233,12 +233,10 @@
     }
 
     body[data-layout="benz-cockpit"] .dash-box {
-      border: 1px solid rgba(59, 130, 246, 0.28);
-      background:
-        radial-gradient(ellipse at 50% 10%, rgba(56, 189, 248, 0.08), transparent 65%),
-        linear-gradient(180deg, #080d1a 0%, #04060c 100%);
-      border-radius: 26px;
-      padding: 0.55rem 0.45rem 0.65rem;
+      border: 2px solid #1e293b;
+      background: #05070c;
+      border-radius: 22px;
+      padding: 0.5rem 0.45rem 0.65rem;
     }
 
     body[data-shape="exotic-center"] .dash-box { border-radius: 28px; }
@@ -278,88 +276,188 @@
       border-color: #ef4444;
     }
 
-    body[data-layout="benz-cockpit"][data-benz-mode="navigation"] .benz-cockpit-wrap svg,
+    body[data-layout="benz-cockpit"][data-benz-mode="navigation"] .benz-cockpit-wrap > svg,
     body[data-layout="benz-cockpit"][data-benz-mode="navigation"] .benz-cockpit-overlay {
       display: none !important;
     }
 
+    /* Mercedes MBUX Daylight Navigation Display (matches reference screenshot) */
     .mbux-fullscreen-nav {
       display: none;
       position: relative;
       width: 100%;
-      height: 225px;
-      border-radius: 16px;
+      height: 236px;
+      border-radius: 14px;
       overflow: hidden;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: #0b1220;
+      border: 2px solid #1f242d;
+      background: #ece9e2;
+      color: #111827;
+      user-select: none;
     }
 
     body[data-layout="benz-cockpit"][data-benz-mode="navigation"] .mbux-fullscreen-nav {
       display: block;
     }
 
-    .mbux-fullscreen-nav iframe {
+    #qcarReplicaMapCanvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      border: 0;
+      display: block;
     }
 
-    .mbux-hud-top {
+    .mbux-top-cone-hud {
       position: absolute;
       top: 0;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.32rem 0.65rem;
-      background: linear-gradient(180deg, rgba(4, 8, 18, 0.88) 0%, rgba(4, 8, 18, 0.45) 70%, transparent 100%);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(74%, 290px);
+      height: 68px;
       pointer-events: none;
       z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 3px;
     }
 
-    .mbux-hud-speed {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #f8fafc;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    .mbux-top-cone-hud svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mbux-top-readout {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       line-height: 1;
+      color: #111827;
     }
 
-    .mbux-hud-sub {
+    .mbux-top-speed-num {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+
+    .mbux-top-speed-unit {
+      font-size: 0.56rem;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 1px;
+    }
+
+    .mbux-assist-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-top: 2px;
+      font-size: 0.62rem;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .mbux-center-alert-pill {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 5px;
+      padding: 0.14rem 0.55rem;
+      font-size: 0.58rem;
+      font-weight: 700;
+      white-space: nowrap;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .mbux-bottom-strip {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 21px;
+      background: rgba(8, 12, 20, 0.94);
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0.45rem;
+      gap: 0.25rem;
       font-size: 0.56rem;
       font-weight: 700;
-      color: #93c5fd;
+      color: #e2e8f0;
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .mbux-bottom-left {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .mbux-bottom-mid {
+      display: flex;
+      align-items: center;
+      gap: 0.32rem;
+      white-space: nowrap;
+    }
+
+    .mbux-bottom-right {
+      display: flex;
+      align-items: center;
+      gap: 0.26rem;
+      white-space: nowrap;
+    }
+
+    .mbux-ready-badge {
+      background: #16a34a;
+      color: #ffffff;
+      border-radius: 3px;
+      padding: 0.04rem 0.28rem;
+      font-size: 0.52rem;
+      font-weight: 900;
       letter-spacing: 0.04em;
     }
 
-    .mbux-hud-bottom {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.28rem 0.65rem;
-      background: linear-gradient(0deg, rgba(4, 8, 18, 0.92) 0%, rgba(4, 8, 18, 0.65) 75%, transparent 100%);
-      font-size: 0.66rem;
-      font-weight: 800;
-      color: #e2e8f0;
-      pointer-events: none;
-      z-index: 5;
+    .mbux-park-p {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-radius: 2px;
+      padding: 0.03rem 0.22rem;
+      font-size: 0.52rem;
+      font-weight: 900;
     }
 
-    .mbux-hud-ready {
-      color: #4ade80;
-      border: 1px solid rgba(74, 222, 128, 0.55);
-      background: rgba(20, 83, 45, 0.45);
-      padding: 0.08rem 0.34rem;
-      border-radius: 4px;
-      font-size: 0.56rem;
-      letter-spacing: 0.05em;
+    .mbux-el-badge {
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      border-radius: 2px;
+      padding: 0.02rem 0.2rem;
+      font-size: 0.5rem;
+      font-weight: 900;
+    }
+
+    .mbux-gear-big {
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #f8fafc;
+      margin-left: 2px;
     }
 
     .cluster-telltales-inside {
@@ -431,7 +529,7 @@
       margin: 0 auto;
     }
 
-    .cluster-svg-wrap svg {
+    .cluster-svg-wrap > svg {
       width: 100%;
       height: auto;
       display: block;
@@ -695,9 +793,34 @@
     .live-nav-card.force-open {
       display: block;
     }
-    body[data-layout="benz-cockpit"][data-benz-mode="navigation"] .live-nav-card .nav-map-frame {
-      display: none;
+
+    .nav-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.35rem;
+      margin-bottom: 0.45rem;
     }
+    .nav-stat-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 8px;
+      padding: 0.38rem 0.42rem;
+      text-align: center;
+    }
+    .nav-stat-lbl {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.04em;
+    }
+    .nav-stat-val {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-top: 0.1rem;
+      white-space: nowrap;
+    }
+
     .nav-inputs-row {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -714,16 +837,10 @@
     .nav-actions-row {
       display: flex;
       flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 0.3rem;
-      margin-bottom: 0.25rem;
-    }
-    .nav-map-frame {
-      width: 100%;
-      height: 240px;
-      border: 0;
-      border-radius: 10px;
-      background: #0b1220;
-      margin-top: 0.3rem;
+      margin-bottom: 0.2rem;
     }
 
     .center-main-val {
@@ -927,8 +1044,7 @@
       .benz-dial-readout { margin-top: 0.75rem; }
       .gauge-wrap { width: 138px; height: 92px; }
       .cluster-center { min-width: 106px; max-width: 126px; }
-      .mbux-fullscreen-nav { height: 205px; }
-      .nav-map-frame { height: 210px; }
+      .mbux-fullscreen-nav { height: 224px; }
     }
   </style>
 </head>
@@ -1028,7 +1144,7 @@
         </div>
       </div>
 
-      <!-- Mercedes MBUX Cluster + All Display Modes -->
+      <!-- Mercedes MBUX Cluster + Daylight Navigation Replica -->
       <div class="cluster-svg-wrap benz-cockpit-wrap">
         <div id="mbuxMobileBar" class="mbux-mobile-bar" role="tablist" aria-label="Mercedes cluster display modes">
           <button type="button" class="mbux-mode-chip active" data-benz-mode="classic">Classic</button>
@@ -1043,34 +1159,45 @@
         </div>
 
         <div id="mbuxFullScreenNav" class="mbux-fullscreen-nav">
-          <iframe
-            id="clusterGoogleMapFrame"
-            loading="lazy"
-            allowfullscreen
-            referrerpolicy="no-referrer-when-downgrade"
-            src="https://maps.google.com/maps?saddr=Farnworth%2C%20Bolton%2C%20UK&daddr=Manchester%2C%20UK&dirflg=d&t=m&ie=UTF8&output=embed">
-          </iframe>
+          <canvas id="qcarReplicaMapCanvas"></canvas>
 
-          <div class="mbux-hud-top">
-            <div>
-              <div id="hudSpeedVal" class="mbux-hud-speed">0%</div>
-              <div class="mbux-hud-sub">OUTPUT</div>
-            </div>
-            <div style="text-align:center;">
-              <div id="hudRpmVal" class="mbux-hud-speed" style="font-size:0.95rem;">850</div>
-              <div class="mbux-hud-sub">RPM · NAVIGATION</div>
-            </div>
-            <div style="text-align:right;">
-              <div id="hudGearBadge" class="mbux-hud-speed" style="color:#38bdf8;">D</div>
-              <div id="hudShiftSub" class="mbux-hud-sub">M1 · AUTO</div>
+          <div class="mbux-top-cone-hud">
+            <svg viewBox="0 0 280 68" preserveAspectRatio="none">
+              <polygon points="0,0 280,0 232,12 186,62 94,62 48,12" fill="rgba(248, 250, 252, 0.92)" />
+              <polygon points="28,0 252,0 218,10 176,58 104,58 62,10" fill="rgba(226, 232, 240, 0.55)" />
+            </svg>
+            <div class="mbux-top-readout">
+              <div id="hudSpeedVal" class="mbux-top-speed-num">0</div>
+              <div class="mbux-top-speed-unit">output %</div>
+              <div class="mbux-assist-row">
+                <span title="Steering Assist">◎</span>
+                <span title="Lane Keep">⇕</span>
+                <span id="hudRpmVal" style="font-size:0.56rem;">850 RPM</span>
+              </div>
             </div>
           </div>
 
-          <div class="mbux-hud-bottom">
-            <span id="hudFuelText">FUEL · 1/2</span>
-            <span id="hudReadyBadge" class="mbux-hud-ready">READY</span>
-            <span id="hudPbText" style="color:#f87171;">PB: OFF</span>
-            <span id="hudTempText">19°C</span>
+          <div id="hudStatusBanner" class="mbux-center-alert-pill">DIST 0.0 m · THR AVG 0%</div>
+
+          <div class="mbux-bottom-strip">
+            <div class="mbux-bottom-left">
+              <span>⛽</span>
+              <span id="hudRangeText">376 km</span>
+              <span id="hudClockText">14:08</span>
+            </div>
+            <div class="mbux-bottom-mid">
+              <span id="hudPbIcon" style="color:#ef4444;">(P)</span>
+              <span class="mbux-ready-badge">READY</span>
+              <span class="mbux-park-p">P</span>
+              <span id="hudTempText">18.5°C</span>
+            </div>
+            <div class="mbux-bottom-right">
+              <span id="hudOutMini">0%</span>
+              <span id="hudDistMini" style="color:#93c5fd;">0.0m</span>
+              <span id="hudCapMini" style="color:#cbd5e1;">80</span>
+              <span class="mbux-el-badge">EL</span>
+              <span id="hudGearBadge" class="mbux-gear-big">D</span>
+            </div>
           </div>
         </div>
 
@@ -1140,9 +1267,9 @@
               <div class="mbux-nav-bar">
                 <span class="mbux-nav-arrow" id="benzNavArrow">▲</span>
                 <span id="benzNavStreet">MANCHESTER, UK</span>
-                <span id="benzNavDist">0.4 mi</span>
+                <span id="benzNavDist">0.0 m</span>
               </div>
-              <div class="mbux-nav-sub" id="benzNavEta">FULL-SCREEN MAP ACTIVE</div>
+              <div class="mbux-nav-sub" id="benzNavEta">THR AVG 0% · NO GPS</div>
             </div>
 
             <div class="mbux-extra-panel mbux-indiv-panel" id="benzIndivPanel">
@@ -1255,32 +1382,37 @@
 
       <div id="liveNavCard" class="live-nav-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
-          <strong style="font-size:0.8rem; color:#38bdf8;">LIVE GOOGLE MAPS NAVIGATION</strong>
-          <span id="navGpsStatus" style="font-size:0.68rem; color:#94a3b8;">Ready</span>
+          <strong style="font-size:0.78rem; color:#38bdf8;">MBUX SCALED MAP · THROTTLE &amp; DISTANCE</strong>
+          <span id="navGpsStatus" style="font-size:0.68rem; color:#4ade80;">Car Telemetry Sync (No GPS)</span>
+        </div>
+
+        <div class="nav-stats-grid">
+          <div class="nav-stat-box">
+            <div class="nav-stat-lbl">THROTTLE USAGE</div>
+            <div id="throttleUsageStat" class="nav-stat-val">AVG 0% · PK 0%</div>
+          </div>
+          <div class="nav-stat-box">
+            <div class="nav-stat-lbl">APPROX. DISTANCE</div>
+            <div id="approxDistStat" class="nav-stat-val">0.0 m</div>
+          </div>
+          <div class="nav-stat-box">
+            <div class="nav-stat-lbl">MAP ZOOM</div>
+            <div id="mapScaleStat" class="nav-stat-val">0.65x</div>
+          </div>
         </div>
 
         <div class="nav-inputs-row">
-          <input id="navFromInput" type="text" placeholder="From (e.g. Bolton)" value="Farnworth, Bolton, UK" />
-          <button type="button" id="navSwapBtn" class="mini-btn" title="Swap From & To">⇄</button>
-          <input id="navToInput" type="text" placeholder="To (e.g. Manchester)" value="Manchester, UK" />
+          <input id="navFromInput" type="text" placeholder="Start sector" value="Farnworth" />
+          <button type="button" id="navSwapBtn" class="mini-btn" title="Swap sectors">⇄</button>
+          <input id="navToInput" type="text" placeholder="Destination" value="Manchester" />
         </div>
 
         <div class="nav-actions-row">
           <button type="button" id="navGoBtn" class="mini-btn" style="background:#0284c7;">Set Route</button>
-          <button type="button" id="navUseGpsBtn" class="mini-btn">Use My GPS</button>
-          <a id="navOpenAppLink" href="https://www.google.com/maps/dir/?api=1&origin=Farnworth%2C+Bolton%2C+UK&destination=Manchester%2C+UK&travelmode=driving" target="_blank" rel="noopener" style="text-decoration:none;">
-            <button type="button" class="mini-btn">Open in Maps App</button>
-          </a>
+          <button type="button" id="zoomOutBtn" class="mini-btn">Zoom -</button>
+          <button type="button" id="zoomInBtn" class="mini-btn">Zoom +</button>
+          <button type="button" id="resetNavStatsBtn" class="mini-btn" style="background:#991b1b;">Reset Log</button>
         </div>
-
-        <iframe
-          id="googleMapFrame"
-          class="nav-map-frame"
-          loading="lazy"
-          allowfullscreen
-          referrerpolicy="no-referrer-when-downgrade"
-          src="https://maps.google.com/maps?saddr=Farnworth%2C%20Bolton%2C%20UK&daddr=Manchester%2C%20UK&dirflg=d&t=m&ie=UTF8&output=embed">
-        </iframe>
       </div>
     </div>
 
@@ -1343,7 +1475,7 @@
         </div>
         <div class="field-row">
           <label for="navRouteInput">Navigation Route Label</label>
-          <input id="navRouteInput" type="text" value="MANCHESTER, UK" style="width:165px;" />
+          <input id="navRouteInput" type="text" value="MANCHESTER" style="width:165px;" />
         </div>
       </div>
 
@@ -1721,6 +1853,18 @@
     let redlineBounceTimer = 0, lastRedlineBleep = 0, lastAutoShiftMs = 0, lastBurbleMs = 0, lastFlutterMs = 0;
     let centerReadoutMode = 'output', benzMode = 'classic';
 
+    // Scaled replica map, throttle recorder & dead-reckoning distance state (no phone GPS)
+    let mapScale = 0.65;
+    let approxMeters = 0;
+    let throttleSamples = 0;
+    let throttleSum = 0;
+    let peakThrottlePct = 0;
+    let carMapX = 0;
+    let carMapY = 0;
+    let carHeadingRad = -Math.PI / 2;
+    const drivenTrail = [];
+    let lastMapFrameMs = performance.now();
+
     let prevCross = false, prevCircle = false, prevSquare = false, prevTriangle = false;
     let prevL1 = false, prevR1 = false, prevL3 = false, prevR3 = false, prevDpadUp = false, prevDpadDown = false, prevOptions = false;
 
@@ -1792,8 +1936,12 @@
     const hudSpeedVal = document.getElementById('hudSpeedVal');
     const hudRpmVal = document.getElementById('hudRpmVal');
     const hudGearBadge = document.getElementById('hudGearBadge');
-    const hudShiftSub = document.getElementById('hudShiftSub');
-    const hudPbText = document.getElementById('hudPbText');
+    const hudPbIcon = document.getElementById('hudPbIcon');
+    const hudOutMini = document.getElementById('hudOutMini');
+    const hudDistMini = document.getElementById('hudDistMini');
+    const hudCapMini = document.getElementById('hudCapMini');
+    const hudClockText = document.getElementById('hudClockText');
+    const hudStatusBanner = document.getElementById('hudStatusBanner');
     const speedGaugeNum = document.getElementById('speedGaugeNum');
     const speedGaugeSub = document.getElementById('speedGaugeSub');
     const boostReadout = document.getElementById('boostReadout');
@@ -1806,6 +1954,7 @@
     const cruiseBtn = document.getElementById('cruiseBtn');
     const tripTimeEl = document.getElementById('tripTime');
     const telemetryLogEl = document.getElementById('telemetryLog');
+    const replicaCanvas = document.getElementById('qcarReplicaMapCanvas');
 
     const insideTelltaleSlots = Array.from(document.querySelectorAll('.cluster-telltales-inside'));
     const insideIconElementsByKey = Object.fromEntries(TELLTALE_KEYS.map(k => [k, []]));
@@ -1819,6 +1968,11 @@
         insideIconElementsByKey[key].push(span);
       });
     });
+
+    function formatApproxDistance(meters) {
+      if (meters >= 1000) return `${(meters / 1000).toFixed(2)} km`;
+      return `${meters.toFixed(1)} m`;
+    }
 
     function setBenzDisplayMode(mode) {
       benzMode = BENZ_MODE_LABELS[mode] ? mode : 'classic';
@@ -1943,6 +2097,8 @@
       const gForce = (Math.abs(smoothSteer) * 0.65 + (loadPct / 100) * 0.45).toFixed(1);
       const pitchDeg = Math.round((smoothGas - smoothBrake) * 12);
       const rollDeg = Math.round(smoothSteer * 16);
+      const avgThr = throttleSamples > 0 ? Math.round(throttleSum / throttleSamples) : 0;
+      const distStr = formatApproxDistance(approxMeters);
 
       benzIndivBoost.textContent = `${loadPct}%`;
       benzIndivBat.textContent = bleBatteryPct !== null ? `${bleBatteryPct}%` : '--%';
@@ -1969,9 +2125,19 @@
       else if (smoothSteer > 0.22) benzNavArrow.textContent = '↗';
       else benzNavArrow.textContent = '▲';
 
-      const distMiles = Math.max(0.1, (0.4 - (clampedSpeed / 100) * 0.3)).toFixed(1);
-      benzNavDist.textContent = `${distMiles} mi`;
-      benzNavEta.textContent = clampedSpeed > 2 ? 'FULL-SCREEN MAP ACTIVE' : 'ROUTE READY · STANDBY';
+      benzNavDist.textContent = distStr;
+      benzNavEta.textContent = `THR AVG ${avgThr}% · NO GPS`;
+
+      if (hudOutMini) hudOutMini.textContent = `${clampedSpeed}%`;
+      if (hudDistMini) hudDistMini.textContent = distStr;
+      if (hudCapMini) hudCapMini.textContent = `${getActiveGearCap()}`;
+      if (hudStatusBanner) {
+        hudStatusBanner.textContent = `DIST ${distStr} · THR AVG ${avgThr}% (PK ${peakThrottlePct}%)`;
+      }
+      if (hudClockText) {
+        const now = new Date();
+        hudClockText.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      }
     }
 
     function updateTelltales(atRedline, isBraking, isReverse, isBoosting, isSteering, isShifting) {
@@ -2196,7 +2362,7 @@
       const subText = `${currentGear} · M${manualGearIndex + 1} · ${manualShift ? 'MAN' : 'AUTO'}`;
       [clusterGearReadout, bmwSubText, audiSubText, benzSubText].forEach(el => { if (el) el.textContent = subText; });
       if (hudGearBadge) hudGearBadge.textContent = currentGear;
-      if (hudShiftSub) hudShiftSub.textContent = `M${manualGearIndex + 1} · ${manualShift ? 'MAN' : 'AUTO'}`;
+      if (hudCapMini) hudCapMini.textContent = `${cap}`;
       if (centerReadoutMode === 'gear') {
         const gText = `${currentGear}·M${manualGearIndex + 1}`;
         [bmwGearText, audiCenterText, benzCenterText, clusterSpeedBig].forEach(el => { if (el) el.textContent = gText; });
@@ -2238,10 +2404,7 @@
       parkingBrake = !parkingBrake;
       pbBtn.textContent = parkingBrake ? 'PARK BRAKE: ON' : 'PARK BRAKE: OFF';
       pbBtn.classList.toggle('active', parkingBrake);
-      if (hudPbText) {
-        hudPbText.textContent = parkingBrake ? 'PB: ON' : 'PB: OFF';
-        hudPbText.style.color = parkingBrake ? '#ef4444' : '#94a3b8';
-      }
+      if (hudPbIcon) hudPbIcon.style.color = parkingBrake ? '#ef4444' : '#64748b';
       if (parkingBrake && cruiseActive) { cruiseActive = false; updateCruiseUI(); }
     }
     pbBtn.onclick = toggleParkingBrake;
@@ -2286,8 +2449,8 @@
       benzSpeedVal.textContent = `${clampedSpeed}%`;
       benzRpmVal.textContent = (roundedRpm / 1000).toFixed(1);
 
-      if (hudSpeedVal) hudSpeedVal.textContent = `${clampedSpeed}%`;
-      if (hudRpmVal) hudRpmVal.textContent = `${roundedRpm}`;
+      if (hudSpeedVal) hudSpeedVal.textContent = `${clampedSpeed}`;
+      if (hudRpmVal) hudRpmVal.textContent = `${roundedRpm} RPM`;
 
       [bmwGearText, audiCenterText, benzCenterText, clusterSpeedBig].forEach(el => { if (el) el.textContent = centerMain; });
 
@@ -2571,136 +2734,4 @@
 
     document.getElementById('layoutSelect').onchange = e => { setClusterLayout(e.target.value); };
     document.getElementById('toggleCenterWidget').onchange = e => { document.getElementById('widgetCenterGear').classList.toggle('widget-hidden', !e.target.checked); };
-    document.getElementById('toggleBoostWidget').onchange = e => { document.getElementById('widgetBoostBar').classList.toggle('widget-hidden', !e.target.checked); };
-    document.getElementById('toggleBatteryWidget').onchange = e => { document.getElementById('pillBattery').classList.toggle('widget-hidden', !e.target.checked); };
-    document.getElementById('toggleCapWidget').onchange = e => { document.getElementById('pillCap').classList.toggle('widget-hidden', !e.target.checked); };
-    document.getElementById('toggleTripWidget').onchange = e => { document.getElementById('widgetTripCruise').classList.toggle('widget-hidden', !e.target.checked); };
-
-    document.getElementById('themeSelect').onchange = e => {
-      const theme = e.target.value;
-      document.body.dataset.theme = theme;
-      document.body.dataset.shape = THEME_DEFAULT_SHAPE[theme] || 'wing-angled';
-      applyThemeSignIcons();
-      if (THEME_DEFAULT_SOUND[theme]) setSoundProfile(THEME_DEFAULT_SOUND[theme]);
-      if (THEME_DEFAULT_LAYOUT[theme]) setClusterLayout(THEME_DEFAULT_LAYOUT[theme]);
-      if (THEME_DEFAULT_CENTER_READOUT[theme]) setCenterReadoutMode(THEME_DEFAULT_CENTER_READOUT[theme]);
-      logEvent(`Theme: ${theme.toUpperCase()} · Layout: ${document.body.dataset.layout} · Center: ${centerReadoutMode}`);
-    };
-    document.getElementById('carProfileSelect').onchange = e => { document.getElementById('carTitle').textContent = e.target.value; };
-    document.getElementById('applyLabelBtn').onclick = () => { const val = document.getElementById('customLabelInput').value.trim(); if (val) document.getElementById('carTitle').textContent = val; };
-    document.getElementById('soundProfileSelect').onchange = e => { setSoundProfile(e.target.value); };
-    document.getElementById('customAudioFile').onchange = e => {
-      const f = e.target.files?.[0]; if (!f) return;
-      customAudioUrl = URL.createObjectURL(f); customAudio.src = customAudioUrl; soundProfile = 'custom';
-      document.getElementById('soundProfileSelect').value = 'custom'; soundModeLabel.textContent = f.name;
-    };
-    document.getElementById('hornPitchSelect').onchange = e => { hornTone = e.target.value; };
-    document.getElementById('deadzoneRange').oninput = e => { stickDeadzone = Number(e.target.value); document.getElementById('deadzoneVal').textContent = stickDeadzone.toFixed(2); };
-
-    const navFromInput = document.getElementById('navFromInput');
-    const navToInput = document.getElementById('navToInput');
-    const navSwapBtn = document.getElementById('navSwapBtn');
-    const navGoBtn = document.getElementById('navGoBtn');
-    const navUseGpsBtn = document.getElementById('navUseGpsBtn');
-    const navGpsStatus = document.getElementById('navGpsStatus');
-    const navOpenAppLink = document.getElementById('navOpenAppLink');
-    const googleMapFrame = document.getElementById('googleMapFrame');
-    const clusterGoogleMapFrame = document.getElementById('clusterGoogleMapFrame');
-
-    function updateGoogleMapRoute() {
-      const from = (navFromInput.value || '').trim();
-      const to = (navToInput.value || '').trim();
-      if (!from || !to) return;
-
-      const encFrom = encodeURIComponent(from);
-      const encTo = encodeURIComponent(to);
-      const embedUrl = `https://maps.google.com/maps?saddr=${encFrom}&daddr=${encTo}&dirflg=d&t=m&ie=UTF8&output=embed`;
-
-      if (clusterGoogleMapFrame) clusterGoogleMapFrame.src = embedUrl;
-      if (googleMapFrame) googleMapFrame.src = embedUrl;
-      navOpenAppLink.href = `https://www.google.com/maps/dir/?api=1&origin=${encFrom}&destination=${encTo}&travelmode=driving`;
-
-      if (benzNavStreet) benzNavStreet.textContent = to.toUpperCase().slice(0, 22);
-      navGpsStatus.textContent = 'Route loaded';
-    }
-
-    navGoBtn.addEventListener('click', updateGoogleMapRoute);
-    navSwapBtn.addEventListener('click', () => {
-      const tmp = navFromInput.value;
-      navFromInput.value = navToInput.value;
-      navToInput.value = tmp;
-      updateGoogleMapRoute();
-    });
-
-    navUseGpsBtn.addEventListener('click', () => {
-      if (!navigator.geolocation) {
-        navGpsStatus.textContent = 'GPS unavailable';
-        return;
-      }
-      navGpsStatus.textContent = 'Finding GPS...';
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const { latitude, longitude } = pos.coords;
-          navFromInput.value = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-          navGpsStatus.textContent = 'GPS locked';
-          updateGoogleMapRoute();
-        },
-        () => { navGpsStatus.textContent = 'GPS denied'; },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    });
-
-    applyThemeSignIcons();
-    updateShiftUI();
-    updateTelltales(false, false, false, false, false, false);
-  </script>
-
-  <script>
-    (function () {
-      const modal = document.getElementById('menuModal');
-      const openBtn = document.getElementById('openMenuBtn');
-      const closeBtn = document.getElementById('closeMenuBtn');
-
-      function forceOpenMenu(e) {
-        if (e) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-        if (!modal) return;
-        if (typeof renderKeybindEditor === 'function') {
-          try { renderKeybindEditor(); } catch (_) {}
-        }
-        modal.style.display = 'flex';
-        modal.classList.add('open');
-        modal.setAttribute('aria-hidden', 'false');
-      }
-
-      function forceCloseMenu(e) {
-        if (e) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-        if (!modal) return;
-        if (typeof listeningAction !== 'undefined') listeningAction = null;
-        modal.style.display = 'none';
-        modal.classList.remove('open');
-        modal.setAttribute('aria-hidden', 'true');
-      }
-
-      if (openBtn) {
-        openBtn.onclick = forceOpenMenu;
-        openBtn.addEventListener('click', forceOpenMenu, true);
-      }
-      if (closeBtn) {
-        closeBtn.onclick = forceCloseMenu;
-        closeBtn.addEventListener('click', forceCloseMenu, true);
-      }
-      if (modal) {
-        modal.addEventListener('click', function (e) {
-          if (e.target === modal) forceCloseMenu(e);
-        });
-      }
-    })();
-  </script>
-</body>
-</html>
+    document.getElementById('toggleBoostWidget').onchange = e => { document.getElementById
