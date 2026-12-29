@@ -120,7 +120,7 @@
     .view-tab {
       background: transparent;
       color: var(--text-muted);
-      padding: 0.24rem 0.55rem;
+      padding: 0.24rem 0.52rem;
       margin: 0;
       font-size: 0.7rem;
       border-radius: 6px;
@@ -209,8 +209,8 @@
     .strip-item span { color: var(--text-muted); margin-right: 0.25rem; }
     .strip-item strong { color: var(--text-main); }
 
-    .mbux-panel { display: none; text-align: left; }
-    .mbux-panel.active { display: block; }
+    .mbux-panel, .fpv-panel { display: none; text-align: left; }
+    .mbux-panel.active, .fpv-panel.active { display: block; }
 
     .mbux-header {
       display: flex;
@@ -222,7 +222,7 @@
       margin-bottom: 0.4rem;
     }
 
-    .mbux-map-wrap {
+    .mbux-map-wrap, .fpv-wrap {
       position: relative;
       border-radius: 12px;
       overflow: hidden;
@@ -230,11 +230,13 @@
       background: #070d17;
     }
 
-    #mbuxCanvas {
+    #mbuxCanvas, #fpvCanvas {
       display: block;
       width: 100%;
-      height: 184px;
     }
+
+    #mbuxCanvas { height: 184px; }
+    #fpvCanvas { height: 220px; }
 
     .mbux-hud-top {
       position: absolute;
@@ -414,9 +416,11 @@
         <div class="view-tabs">
           <button type="button" id="tabCluster" class="view-tab active">Cluster</button>
           <button type="button" id="tabNav" class="view-tab">MBUX Nav</button>
+          <button type="button" id="tabFpv" class="view-tab">Cockpit</button>
         </div>
       </div>
 
+      <!-- Cluster View -->
       <div id="clusterView" class="cluster-stage">
         <div id="gaugesRow" class="gauges-row">
           <div class="gauge-wrap">
@@ -455,6 +459,7 @@
         </div>
       </div>
 
+      <!-- MBUX Nav View -->
       <div id="mbuxView" class="cluster-stage mbux-panel">
         <div class="mbux-header">
           <span id="roadContextLbl">M61 Motorway · Clear</span>
@@ -481,6 +486,17 @@
           <div class="mbux-stat"><span>TRAFFIC</span><strong id="trafficStat">FLOWING</strong></div>
           <div class="mbux-stat"><span>DISTANCE</span><strong id="estDistStat">0.0 m</strong></div>
           <div class="mbux-stat"><span>HEADING</span><strong id="headingStat">0°</strong></div>
+        </div>
+      </div>
+
+      <!-- First-Person Cockpit View -->
+      <div id="fpvView" class="cluster-stage fpv-panel">
+        <div class="mbux-header">
+          <span id="fpvCarLbl">M G80 · First-Person Cockpit</span>
+          <span id="fpvLimitLbl">Limit: 70 mph</span>
+        </div>
+        <div class="fpv-wrap">
+          <canvas id="fpvCanvas" width="460" height="220"></canvas>
         </div>
       </div>
 
@@ -689,7 +705,6 @@
     const MIN_RPM = 850, MAX_RPM = 7400;
     const ARC_LEN = 292;
 
-    // Fake street & motorway definitions in world meters
     const MOTORWAYS = [
       { code: 'M61', x: -110, vertical: true,  congestionStart: -90, congestionEnd: 65,  limit: 40 },
       { code: 'M60', y: -85,  vertical: false, congestionStart: 20,  congestionEnd: 170, limit: 50 }
@@ -700,7 +715,6 @@
       { name: 'Bury Rd',        x: 65,  vertical: true },
       { name: 'Station Rd',     x: 155, vertical: true }
     ];
-    // Planned route waypoints (world meters)
     const ROUTE_WAYPOINTS = [
       { x: 0,    y: 110 },
       { x: -55,  y: 70 },
@@ -709,7 +723,6 @@
       { x: 65,   y: -85 }
     ];
 
-    // Simulated traffic vehicles along motorways & streets
     const trafficCars = Array.from({ length: 14 }, (_, idx) => {
       const onMotorway = idx < 8;
       const road = onMotorway ? MOTORWAYS[idx % MOTORWAYS.length] : LOCAL_STREETS[idx % LOCAL_STREETS.length];
@@ -729,9 +742,10 @@
     let coastSpeed = 0, currentRpm = MIN_RPM, totalMeters = 0;
     let soundEnabled = false, soundStyle = 'm4', hornStyle = 'dual';
     let deadzone = 0.25, currentTheme = 'g80', currentLayout = 'bmw';
-    let congestionMode = 'auto'; // 'auto', 'force40', 'force50', 'clear'
+    let congestionMode = 'auto';
 
     let navX = 0, navY = 110, navHeading = -0.5;
+    let fpvRoadPhase = 0, fpvSteerAngle = 0;
     const trail = [];
 
     let audioCtx = null, mainOsc = null, subOsc = null, masterGain = null, customAudioEl = null, customSource = null;
@@ -756,6 +770,8 @@
     const mbuxMphVal = document.getElementById('mbuxMphVal');
     const motorwayLimitNum = document.getElementById('motorwayLimitNum');
     const roadContextLbl = document.getElementById('roadContextLbl');
+    const fpvCarLbl = document.getElementById('fpvCarLbl');
+    const fpvLimitLbl = document.getElementById('fpvLimitLbl');
     const throttleStat = document.getElementById('throttleStat');
     const trafficStat = document.getElementById('trafficStat');
     const estDistStat = document.getElementById('estDistStat');
@@ -766,6 +782,8 @@
     const logEl = document.getElementById('telemetryLog');
     const mbuxCanvas = document.getElementById('mbuxCanvas');
     const mbuxCtx = mbuxCanvas.getContext('2d');
+    const fpvCanvas = document.getElementById('fpvCanvas');
+    const fpvCtx = fpvCanvas.getContext('2d');
 
     function log(msg) {
       logEl.textContent = `[${new Date().toLocaleTimeString([], { hour12: false })}] ${msg}`;
@@ -795,6 +813,7 @@
       document.documentElement.style.setProperty('--accent', t.accent);
       document.documentElement.style.setProperty('--accent-2', t.accent2);
       document.getElementById('themeBadge').textContent = `${t.label} · ${currentLayout.toUpperCase()}`;
+      fpvCarLbl.textContent = `${t.label} · First-Person Cockpit`;
 
       const row = document.getElementById('gaugesRow');
       const outWrap = document.getElementById('outputGaugeWrap');
@@ -818,19 +837,18 @@
       applyThemeAndLayout();
     });
 
-    document.getElementById('tabCluster').addEventListener('click', () => {
-      document.getElementById('tabCluster').classList.add('active');
-      document.getElementById('tabNav').classList.remove('active');
-      document.getElementById('clusterView').style.display = 'block';
-      document.getElementById('mbuxView').classList.remove('active');
-    });
+    function setActiveTab(tab) {
+      document.getElementById('tabCluster').classList.toggle('active', tab === 'cluster');
+      document.getElementById('tabNav').classList.toggle('active', tab === 'nav');
+      document.getElementById('tabFpv').classList.toggle('active', tab === 'fpv');
+      document.getElementById('clusterView').style.display = tab === 'cluster' ? 'block' : 'none';
+      document.getElementById('mbuxView').classList.toggle('active', tab === 'nav');
+      document.getElementById('fpvView').classList.toggle('active', tab === 'fpv');
+    }
 
-    document.getElementById('tabNav').addEventListener('click', () => {
-      document.getElementById('tabNav').classList.add('active');
-      document.getElementById('tabCluster').classList.remove('active');
-      document.getElementById('clusterView').style.display = 'none';
-      document.getElementById('mbuxView').classList.add('active');
-    });
+    document.getElementById('tabCluster').addEventListener('click', () => setActiveTab('cluster'));
+    document.getElementById('tabNav').addEventListener('click', () => setActiveTab('nav'));
+    document.getElementById('tabFpv').addEventListener('click', () => setActiveTab('fpv'));
 
     document.getElementById('toggleCongestionBtn').addEventListener('click', () => {
       const order = ['auto', 'force40', 'force50', 'clear'];
@@ -1094,7 +1112,7 @@
       return { nearMotorway, congested, limit };
     }
 
-    function drawMbuxMap(throttlePct, mphVal, dt) {
+    function drawMbuxMap(throttlePct, mphVal, dt, mwState) {
       const w = mbuxCanvas.width;
       const h = mbuxCanvas.height;
       const cx = w / 2;
@@ -1107,7 +1125,6 @@
       mbuxCtx.fillStyle = '#070d17';
       mbuxCtx.fillRect(0, 0, w, h);
 
-      // Local fake streets
       mbuxCtx.strokeStyle = '#1e293b';
       mbuxCtx.lineWidth = 4;
       LOCAL_STREETS.forEach(st => {
@@ -1124,7 +1141,6 @@
         mbuxCtx.stroke();
       });
 
-      // Motorways + congestion zones
       MOTORWAYS.forEach(mw => {
         mbuxCtx.strokeStyle = '#334155';
         mbuxCtx.lineWidth = 8;
@@ -1140,7 +1156,6 @@
         }
         mbuxCtx.stroke();
 
-        // Congestion segment highlight
         if (congestionMode !== 'clear') {
           mbuxCtx.strokeStyle = '#f59e0b';
           mbuxCtx.lineWidth = 8;
@@ -1162,7 +1177,6 @@
         }
       });
 
-      // Active route polyline
       mbuxCtx.strokeStyle = accent;
       mbuxCtx.lineWidth = 3.5;
       mbuxCtx.setLineDash([7, 4]);
@@ -1176,7 +1190,6 @@
       mbuxCtx.stroke();
       mbuxCtx.setLineDash([]);
 
-      // Driven trail
       if (trail.length > 1) {
         mbuxCtx.strokeStyle = '#22c55e';
         mbuxCtx.lineWidth = 2;
@@ -1190,7 +1203,6 @@
         mbuxCtx.stroke();
       }
 
-      // Move & draw simulated traffic
       trafficCars.forEach(car => {
         const inJam = congestionMode === 'force40' || congestionMode === 'force50' ||
           (congestionMode !== 'clear' && car.onMotorway && car.pos >= car.road.congestionStart && car.pos <= car.road.congestionEnd);
@@ -1208,7 +1220,6 @@
         mbuxCtx.fillRect(sx - 3, sy - 3, 6, 6);
       });
 
-      // Player car marker
       mbuxCtx.save();
       mbuxCtx.translate(cx, cy);
       mbuxCtx.rotate(navHeading);
@@ -1222,7 +1233,6 @@
       mbuxCtx.fill();
       mbuxCtx.restore();
 
-      const mwState = getMotorwayState();
       motorwayLimitNum.textContent = String(mwState.limit);
       roadContextLbl.textContent = mwState.nearMotorway
         ? `${mwState.nearMotorway.code} Motorway · ${mwState.congested ? 'Congestion' : 'Free Flow'}`
@@ -1236,6 +1246,174 @@
       estDistStat.textContent = `${totalMeters.toFixed(1)} m`;
       const deg = ((Math.round((navHeading * 180) / Math.PI) % 360) + 360) % 360;
       headingStat.textContent = `${deg}°`;
+    }
+
+    function drawFirstPersonCockpit(mphVal, rpmRatio, steer, mwState) {
+      const w = fpvCanvas.width;
+      const h = fpvCanvas.height;
+      const horizonY = 92;
+      const theme = THEMES[currentTheme] || THEMES.g80;
+      const vanishX = w / 2 - steer * 44;
+
+      fpvSteerAngle += (steer * 0.95 - fpvSteerAngle) * 0.18;
+      fpvRoadPhase = (fpvRoadPhase + (mphVal * 0.045)) % 1;
+
+      // Sky gradient
+      const sky = fpvCtx.createLinearGradient(0, 0, 0, horizonY);
+      sky.addColorStop(0, '#071020');
+      sky.addColorStop(1, '#1e293b');
+      fpvCtx.fillStyle = sky;
+      fpvCtx.fillRect(0, 0, w, horizonY);
+
+      // Ground verge
+      fpvCtx.fillStyle = '#0f172a';
+      fpvCtx.fillRect(0, horizonY, w, h - horizonY);
+
+      // Perspective motorway road
+      fpvCtx.fillStyle = '#1e2430';
+      fpvCtx.beginPath();
+      fpvCtx.moveTo(vanishX - 28, horizonY);
+      fpvCtx.lineTo(vanishX + 28, horizonY);
+      fpvCtx.lineTo(w * 0.96, h - 58);
+      fpvCtx.lineTo(w * 0.04, h - 58);
+      fpvCtx.closePath();
+      fpvCtx.fill();
+
+      // Road edge lines
+      fpvCtx.strokeStyle = theme.accent;
+      fpvCtx.lineWidth = 2;
+      fpvCtx.beginPath();
+      fpvCtx.moveTo(vanishX - 28, horizonY);
+      fpvCtx.lineTo(w * 0.04, h - 58);
+      fpvCtx.moveTo(vanishX + 28, horizonY);
+      fpvCtx.lineTo(w * 0.96, h - 58);
+      fpvCtx.stroke();
+
+      // Moving dashed lane markers
+      fpvCtx.strokeStyle = '#cbd5e1';
+      for (let i = 0; i < 6; i++) {
+        const t0 = ((i + fpvRoadPhase) / 6);
+        const t1 = Math.min(1, t0 + 0.09);
+        const y0 = horizonY + t0 * t0 * (h - 58 - horizonY);
+        const y1 = horizonY + t1 * t1 * (h - 58 - horizonY);
+        const x0 = vanishX + (w / 2 - vanishX) * t0;
+        const x1 = vanishX + (w / 2 - vanishX) * t1;
+        fpvCtx.lineWidth = 1 + t0 * 3.2;
+        fpvCtx.beginPath();
+        fpvCtx.moveTo(x0, y0);
+        fpvCtx.lineTo(x1, y1);
+        fpvCtx.stroke();
+      }
+
+      // Overhead motorway gantry sign
+      fpvCtx.fillStyle = '#0f172a';
+      fpvCtx.fillRect(vanishX - 58, 34, 116, 22);
+      fpvCtx.strokeStyle = mwState.congested ? '#f59e0b' : '#475569';
+      fpvCtx.lineWidth = 2;
+      fpvCtx.strokeRect(vanishX - 58, 34, 116, 22);
+      fpvCtx.fillStyle = mwState.congested ? '#f59e0b' : '#f8fafc';
+      fpvCtx.font = 'bold 11px system-ui';
+      fpvCtx.textAlign = 'center';
+      fpvCtx.fillText(mwState.congested ? `CONGESTION ${mwState.limit} MPH` : `MOTORWAY ${mwState.limit} MPH`, vanishX, 49);
+
+      // Ahead traffic taillights
+      const carT = mwState.congested ? 0.55 : 0.34;
+      const carY = horizonY + carT * (h - 58 - horizonY);
+      const carX = vanishX + 18;
+      fpvCtx.fillStyle = '#334155';
+      fpvCtx.fillRect(carX - 10, carY - 6, 20, 10);
+      fpvCtx.fillStyle = '#ef4444';
+      fpvCtx.fillRect(carX - 9, carY - 1, 5, 3);
+      fpvCtx.fillRect(carX + 4, carY - 1, 5, 3);
+
+      // Dashboard cowl
+      const dashY = h - 76;
+      fpvCtx.fillStyle = '#090d14';
+      fpvCtx.beginPath();
+      fpvCtx.moveTo(0, h);
+      fpvCtx.lineTo(0, dashY + 12);
+      fpvCtx.quadraticCurveTo(w / 2, dashY - 12, w, dashY + 12);
+      fpvCtx.lineTo(w, h);
+      fpvCtx.closePath();
+      fpvCtx.fill();
+
+      // Ambient trim line matching selected car theme
+      fpvCtx.strokeStyle = theme.accent;
+      fpvCtx.lineWidth = 2.5;
+      fpvCtx.beginPath();
+      fpvCtx.moveTo(20, dashY + 20);
+      fpvCtx.quadraticCurveTo(w / 2, dashY + 4, w - 20, dashY + 20);
+      fpvCtx.stroke();
+
+      // Digital gauge cluster behind steering wheel
+      const cx = w / 2;
+      const cy = h - 42;
+      fpvCtx.fillStyle = '#04070d';
+      fpvCtx.fillRect(cx - 88, dashY + 8, 176, 42);
+      fpvCtx.strokeStyle = '#334155';
+      fpvCtx.lineWidth = 1.5;
+      fpvCtx.strokeRect(cx - 88, dashY + 8, 176, 42);
+
+      // Cluster RPM bar
+      fpvCtx.fillStyle = '#1e293b';
+      fpvCtx.fillRect(cx - 78, dashY + 15, 156, 6);
+      fpvCtx.fillStyle = rpmRatio > 0.8 ? theme.accent2 : theme.accent;
+      fpvCtx.fillRect(cx - 78, dashY + 15, 156 * rpmRatio, 6);
+
+      // Cluster MPH + Gear text
+      fpvCtx.fillStyle = '#f8fafc';
+      fpvCtx.font = 'bold 17px system-ui';
+      fpvCtx.textAlign = 'center';
+      fpvCtx.fillText(`${mphVal} MPH`, cx, dashY + 42);
+      fpvCtx.fillStyle = '#94a3b8';
+      fpvCtx.font = 'bold 11px system-ui';
+      fpvCtx.textAlign = 'left';
+      fpvCtx.fillText(`${currentGear}·M${manualGearIndex + 1}`, cx - 76, dashY + 41);
+      fpvCtx.textAlign = 'right';
+      fpvCtx.fillText(`LIM ${mwState.limit}`, cx + 76, dashY + 41);
+
+      // Rotating steering wheel
+      fpvCtx.save();
+      fpvCtx.translate(cx, cy + 28);
+      fpvCtx.rotate(fpvSteerAngle);
+
+      // Wheel rim
+      fpvCtx.strokeStyle = '#1f2937';
+      fpvCtx.lineWidth = 11;
+      fpvCtx.beginPath();
+      fpvCtx.arc(0, 0, 56, 0, Math.PI * 2);
+      fpvCtx.stroke();
+
+      // Top center stripe in selected car's accent color
+      fpvCtx.strokeStyle = theme.accent2;
+      fpvCtx.lineWidth = 11;
+      fpvCtx.beginPath();
+      fpvCtx.arc(0, 0, 56, -Math.PI / 2 - 0.14, -Math.PI / 2 + 0.14);
+      fpvCtx.stroke();
+
+      // Spokes
+      fpvCtx.strokeStyle = '#334155';
+      fpvCtx.lineWidth = 7;
+      fpvCtx.beginPath();
+      fpvCtx.moveTo(-52, 0);
+      fpvCtx.lineTo(52, 0);
+      fpvCtx.moveTo(0, 0);
+      fpvCtx.lineTo(0, 52);
+      fpvCtx.stroke();
+
+      // Center airbag pad + badge
+      fpvCtx.fillStyle = '#0f172a';
+      fpvCtx.beginPath();
+      fpvCtx.arc(0, 0, 22, 0, Math.PI * 2);
+      fpvCtx.fill();
+      fpvCtx.fillStyle = theme.accent;
+      fpvCtx.font = 'bold 8px system-ui';
+      fpvCtx.textAlign = 'center';
+      fpvCtx.fillText(theme.label.slice(0, 6), 0, 3);
+
+      fpvCtx.restore();
+
+      fpvLimitLbl.textContent = `Limit: ${mwState.limit} mph`;
     }
 
     const DT = 0.03;
@@ -1313,7 +1491,9 @@
         if (trail.length > 160) trail.shift();
       }
 
-      drawMbuxMap(Math.round(gas * 100), mphVal, DT);
+      const mwState = getMotorwayState();
+      drawMbuxMap(Math.round(gas * 100), mphVal, DT, mwState);
+      drawFirstPersonCockpit(mphVal, rpmRatio, steer, mwState);
 
       if (soundEnabled) {
         if (soundStyle === 'custom' && customAudioEl) {
@@ -1336,7 +1516,9 @@
 
     applyThemeAndLayout();
     updateGearUI();
-    drawMbuxMap(0, 0, DT);
+    const initMw = getMotorwayState();
+    drawMbuxMap(0, 0, DT, initMw);
+    drawFirstPersonCockpit(0, 0, 0, initMw);
   </script>
 </body>
 </html>
